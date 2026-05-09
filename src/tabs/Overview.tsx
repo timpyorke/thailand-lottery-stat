@@ -39,7 +39,7 @@ function MatrixCard({ kind, title, tag, sub, freq, max, total, accent, highlight
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
           <div style={{
             border: '1px solid var(--line-2)', borderRadius: 10, padding: '14px 16px', background: 'var(--bg-2)',
-            display: 'flex', alignItems: 'center', gap: 14, minHeight: 78,
+            display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14, minHeight: 200,
           }}>
             <div style={{
               width: 54, height: 54, borderRadius: 8,
