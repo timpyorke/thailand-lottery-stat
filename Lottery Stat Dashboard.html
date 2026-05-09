@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Lottery Stat — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:        #0e1014;
+    --bg-2:      #14171d;
+    --panel:     #181c24;
+    --panel-2:   #1e232c;
+    --line:      #262c36;
+    --line-2:    #313846;
+    --ink:       #e9ecf1;
+    --ink-dim:   #9aa3b2;
+    --ink-mute:  #6b7382;
+    --hot:       oklch(0.78 0.16 60);
+    --warm:      oklch(0.74 0.13 40);
+    --cool:      oklch(0.70 0.10 230);
+    --cold:      oklch(0.45 0.05 240);
+    --pos:       oklch(0.78 0.14 150);
+    --neg:       oklch(0.70 0.16 25);
+    --gold:      oklch(0.84 0.14 85);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Geist","Helvetica Neue",Helvetica,Arial,sans-serif;font-feature-settings:"ss01","cv11";-webkit-font-smoothing:antialiased}
+  .mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-feature-settings:"zero","cv01"}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input{font:inherit}
+  #root{min-height:100vh}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px}
+  ::-webkit-scrollbar-track{background:transparent}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="shared.jsx"></script>
+<script type="text/babel" src="tabs/overview.jsx"></script>
+<script type="text/babel" src="tabs/numbers.jsx"></script>
+<script type="text/babel" src="tabs/patterns.jsx"></script>
+<script type="text/babel" src="tabs/compare.jsx"></script>
+<script type="text/babel" src="tabs/archive.jsx"></script>
+
+<script type="text/babel">
+const { useState } = React;
+
+const TABS = [
+  {id:"overview", label:"Overview"},
+  {id:"numbers",  label:"Numbers"},
+  {id:"patterns", label:"Patterns"},
+  {id:"compare",  label:"Compare"},
+  {id:"archive",  label:"Archive"},
+];
+
+function TopBar({tab,setTab}){
+  return (
+    <header style={{
+      display:"flex",alignItems:"center",justifyContent:"space-between",
+      padding:"14px 28px",borderBottom:"1px solid var(--line)",
+      background:"linear-gradient(180deg,rgba(255,255,255,0.02),transparent)",
+      position:"sticky",top:0,zIndex:5,backdropFilter:"blur(8px)"
+    }}>
+      <div style={{display:"flex",alignItems:"center",gap:16}}>
+        <div style={{
+          width:30,height:30,borderRadius:7,background:"linear-gradient(135deg,var(--gold),var(--hot))",
+          display:"grid",placeItems:"center",color:"#1a140a",fontWeight:700,fontSize:13,letterSpacing:"0.02em"
+        }}>STA</div>
+        <div style={{display:"flex",flexDirection:"column",lineHeight:1.1}}>
+          <span style={{fontWeight:600,fontSize:15,letterSpacing:"-0.01em"}}>Lottery Stat</span>
+          <span className="mono" style={{fontSize:11,color:"var(--ink-mute)"}}>thailand · 2-digit grid</span>
+        </div>
+        <nav style={{display:"flex",gap:4,marginLeft:24}}>
+          {TABS.map(t=>(
+            <button key={t.id} onClick={()=>setTab(t.id)} style={{
+              padding:"7px 12px",borderRadius:7,fontSize:13,
+              color:tab===t.id?"var(--ink)":"var(--ink-dim)",
+              background:tab===t.id?"var(--panel-2)":"transparent",
+              border:tab===t.id?"1px solid var(--line-2)":"1px solid transparent",
+            }}>{t.label}</button>
+          ))}
+        </nav>
+      </div>
+      <div style={{display:"flex",alignItems:"center",gap:10}}>
+        <div className="mono" style={{
+          padding:"6px 10px",borderRadius:6,border:"1px solid var(--line-2)",
+          fontSize:11,color:"var(--ink-dim)",display:"flex",alignItems:"center",gap:8
+        }}>
+          <span style={{display:"inline-block",width:6,height:6,borderRadius:99,background:"var(--pos)",boxShadow:"0 0 8px var(--pos)"}}></span>
+          live · 16 May 2026 · 14:32
+        </div>
+        <button className="mono" style={{padding:"6px 10px",borderRadius:6,border:"1px solid var(--line-2)",fontSize:11,color:"var(--ink-dim)"}}>EN / TH</button>
+        <div style={{width:30,height:30,borderRadius:99,background:"var(--panel-2)",border:"1px solid var(--line-2)",display:"grid",placeItems:"center",fontSize:12,color:"var(--ink-dim)"}}>K</div>
+      </div>
+    </header>
+  );
+}
+
+function App(){
+  const [tab,setTab] = useState("overview");
+  let Content = null;
+  if(tab==="overview") Content = <OverviewTab/>;
+  if(tab==="numbers")  Content = <NumbersTab/>;
+  if(tab==="patterns") Content = <PatternsTab/>;
+  if(tab==="compare")  Content = <CompareTab/>;
+  if(tab==="archive")  Content = <ArchiveTab/>;
+  return (
+    <div style={{minHeight:"100vh",background:"var(--bg)",color:"var(--ink)"}} data-screen-label={`Tab · ${tab}`}>
+      <TopBar tab={tab} setTab={setTab}/>
+      <main style={{padding:"22px 28px 60px",maxWidth:1480,margin:"0 auto"}}>{Content}</main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

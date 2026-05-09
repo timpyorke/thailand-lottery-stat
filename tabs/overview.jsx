@@ -1,0 +1,133 @@
+/* Overview tab — two 10x10 dot matrix sections */
+
+function MatrixCard({kind, title, tag, sub, freq, max, total, accent, highlight, hot, cold, extras}){
+  const [hovered,setHovered] = useState(null);
+  const detail = hovered != null ? {n:hovered,c:freq[hovered]} : (highlight ? {n:highlight[0],c:freq[highlight[0]]} : {n:null,c:null});
+  return (
+    <Card style={{flex:1,width:"100%"}}>
+      <div style={{
+        position:"absolute",inset:0,pointerEvents:"none",
+        background:`radial-gradient(800px 200px at 80% -50px, ${kind==="warm"?"rgba(217,170,90,0.10)":"rgba(110,150,220,0.10)"}, transparent 60%)`
+      }}></div>
+      <SectionLabel tag={tag} title={title} sub={sub} accent={accent}/>
+      {extras}
+      <div style={{display:"grid",gridTemplateColumns:"auto 1fr",gap:28,alignItems:"flex-start"}}>
+        <DotMatrix freq={freq} max={max} kind={kind} highlight={highlight} hovered={hovered} setHovered={setHovered}/>
+        <div style={{display:"flex",flexDirection:"column",gap:14,minWidth:0}}>
+          <div style={{
+            border:"1px solid var(--line-2)",borderRadius:10,padding:"14px 16px",background:"var(--bg-2)",
+            display:"flex",alignItems:"center",gap:14,minHeight:78
+          }}>
+            <div style={{
+              width:54,height:54,borderRadius:8,
+              background: detail.n!=null ? rampColor(freq[detail.n]/max,kind) : "var(--panel-2)",
+              display:"grid",placeItems:"center",border:"1px solid var(--line-2)"
+            }}>
+              <span className="mono" style={{fontSize:20,fontWeight:600,color: detail.n!=null && freq[detail.n]/max>0.55?"#1a140a":"#fff"}}>
+                {detail.n!=null?fmt2(detail.n):"--"}
+              </span>
+            </div>
+            <div style={{display:"flex",flexDirection:"column",gap:2,flex:1}}>
+              <div style={{fontSize:11,color:"var(--ink-mute)",letterSpacing:"0.06em",textTransform:"uppercase"}}>
+                {hovered==null && highlight ? "Latest draw · 2-digit back" : "Number detail"}
+              </div>
+              <div className="mono" style={{fontSize:14,color:"var(--ink)"}}>
+                {detail.n!=null ? `${detail.c} hit${detail.c===1?"":"s"} · ${(detail.c/total*100).toFixed(2)}% of draws` : "hover any cell"}
+              </div>
+              <div className="mono" style={{fontSize:11,color:"var(--ink-mute)"}}>
+                {detail.n!=null ? `expected ≈ ${(total/100).toFixed(2)} · Δ ${(detail.c-total/100>=0?"+":"")}${(detail.c-total/100).toFixed(2)}` : `total draws sampled: ${total}`}
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+              <span className="mono" style={{fontSize:10,letterSpacing:"0.1em",color:"var(--ink-mute)",textTransform:"uppercase"}}>Top hits</span>
+              <Legend kind={kind} minLabel="0" maxLabel={`${max}`}/>
+            </div>
+            <div>
+              {hot.map((it,i)=>(<RankItem key={it.n} rank={i+1} n={it.n} c={it.c} max={max} kind={kind}/>))}
+            </div>
+          </div>
+          {cold && (
+            <div>
+              <div className="mono" style={{fontSize:10,letterSpacing:"0.1em",color:"var(--ink-mute)",textTransform:"uppercase",marginBottom:6}}>Cold tail</div>
+              <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+                {cold.map(it=>(<Pill key={it.n} dashed>{fmt2(it.n)} · {it.c}</Pill>))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function AllTimeExtras(){
+  return (
+    <div style={{display:"flex",gap:10}}>
+      <Kpi label="Total draws" value={ALL_TIME_DRAWS.toLocaleString()} sub="since Jan 2002" mono/>
+      <Kpi label="Hottest" value="27" sub={`${allTimeFreq[27]} hits · 1.74×`} trend={+12.4} mono/>
+      <Kpi label="Coldest" value="33" sub={`${allTimeFreq[33]} hits · 0.61×`} trend={-8.1} mono/>
+      <Kpi label="χ² uniformity" value="0.42" sub="p = 0.71 — uniform" mono/>
+    </div>
+  );
+}
+function TodayExtras(){
+  return (
+    <div style={{display:"flex",gap:10}}>
+      <Kpi label="Last 2-digit back" value="21" sub="just drawn" mono/>
+      <Kpi label="3-digit front" value="428 · 916" sub="latest draw" mono/>
+      <Kpi label="3-digit back" value="057 · 283" sub="latest draw" mono/>
+      <Kpi label="First prize" value="748321" sub="6-digit · grand" mono/>
+    </div>
+  );
+}
+
+function OverviewTab(){
+  return (
+    <div style={{display:"flex",flexDirection:"column",gap:22}} data-screen-label="Overview">
+      <PageHeader
+        eyebrow="Overview / Dot matrix · 10×10"
+        title="2-digit number frequency"
+        sub="Each cell is a number 00–99. Brighter = more frequent. Compare the long-run distribution against the most recent draw."
+        controls={<>
+          <Btn>last 24 yrs ▾</Btn>
+          <Btn>2-digit back ▾</Btn>
+          <Btn variant="primary">Export ▢</Btn>
+        </>}
+      />
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:18,alignItems:"stretch"}}>
+        <div data-screen-label="All-time stat" style={{display:"flex"}}>
+          <MatrixCard kind="warm" tag="Section A · All-time" title="All-time stat"
+            sub="Frequency of each 2-digit back across every recorded draw."
+            freq={allTimeFreq} max={allTimeMax} total={ALL_TIME_DRAWS}
+            accent="var(--gold)" highlight={[27]} hot={allTimeTop} cold={allTimeBot}
+            extras={<AllTimeExtras/>}/>
+        </div>
+        <div data-screen-label="Current date stat" style={{display:"flex"}}>
+          <MatrixCard kind="cool" tag={`Section B · ${TODAY_DATE}`} title="Current date stat"
+            sub="Frequency on this calendar date across 24 years, with the freshly drawn number highlighted."
+            freq={todayFreq} max={todayMax} total={24}
+            accent="var(--cool)" highlight={[21]} hot={todayTop}
+            extras={<TodayExtras/>}/>
+        </div>
+      </div>
+      <Card>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:18,flexWrap:"wrap"}}>
+          <div style={{display:"flex",alignItems:"center",gap:14}}>
+            <div className="mono" style={{fontSize:11,color:"var(--ink-mute)"}}>READING</div>
+            <div style={{fontSize:13,color:"var(--ink-dim)",maxWidth:780}}>
+              The all-time grid is close to uniform — χ² fails to reject randomness. Today's draw <span className="mono" style={{color:"var(--ink)"}}>21</span> sits in a moderately warm cell on the long-run map (rank 31 of 100), and is unusually hot on this calendar date (3 of 24 years).
+            </div>
+          </div>
+          <div style={{display:"flex",gap:8}}>
+            <Btn>open notebook ↗</Btn>
+            <Btn>share view ↗</Btn>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+window.OverviewTab = OverviewTab;

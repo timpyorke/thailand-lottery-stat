@@ -1,0 +1,38 @@
+:root {
+  --bg:       #0e1014;
+  --bg-2:     #14171d;
+  --panel:    #181c24;
+  --panel-2:  #1e232c;
+  --line:     #262c36;
+  --line-2:   #313846;
+  --ink:      #e9ecf1;
+  --ink-dim:  #9aa3b2;
+  --ink-mute: #6b7382;
+  --hot:      oklch(0.78 0.16 60);
+  --warm:     oklch(0.74 0.13 40);
+  --cool:     oklch(0.70 0.10 230);
+  --cold:     oklch(0.45 0.05 240);
+  --pos:      oklch(0.78 0.14 150);
+  --neg:      oklch(0.70 0.16 25);
+  --gold:     oklch(0.84 0.14 85);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  font-feature-settings: "zero", "cv01";
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+input  { font: inherit; }
+#root  { min-height: 100vh; }
+::-webkit-scrollbar       { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 99px; }
+::-webkit-scrollbar-track { background: transparent; }
