@@ -1,7 +1,16 @@
 {
   "permissions": {
     "allow": [
-      "PowerShell(npx vite build 2>&1)"
+      "PowerShell(npx vite build 2>&1)",
+      "Bash(npx tsc *)",
+      "Bash(chmod +x node_modules/.bin/tsc node_modules/.bin/vite node_modules/.bin/esbuild node_modules/.bin/rollup)",
+      "Bash(node node_modules/typescript/bin/tsc --noEmit)",
+      "Bash(node node_modules/typescript/bin/tsc --noEmit --noUnusedLocals --noUnusedParameters)",
+      "Bash(rm -v \"Lottery Stat Dashboard.html\" \"Lottery Stat Dashboard.html:Zone.Identifier\" shared.jsx \"shared.jsx:Zone.Identifier\")",
+      "Bash(rm -rv tabs)",
+      "Bash(npm run *)",
+      "Bash(rm -rf node_modules package-lock.json)",
+      "Bash(npm install *)"
     ]
   }
 }
