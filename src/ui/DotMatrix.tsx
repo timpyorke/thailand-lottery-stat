@@ -1,5 +1,6 @@
-import { rampColor, fmt2 } from '../data/stats';
-import type { ColorKind } from '../data/types';
+import { rampColor } from '@/domain/color';
+import { fmt2 } from '@/domain/format';
+import type { ColorKind } from '@/domain/types';
 
 interface DotMatrixProps {
   freq: number[];

@@ -1,10 +1,8 @@
 import { db } from './index';
-import type { Draw } from '../data/types';
+import type { Draw } from '@/domain/types';
+import { SEED_VERSION } from '@/domain/constants';
 
 const SEED_KEY = 'seedVersion';
-// Bump this when public/draws.json gains new history. Existing browsers will
-// wipe the local draws table and re-seed from the fresher JSON on next load.
-const CURRENT_SEED = 2;
 
 let seedPromise: Promise<void> | null = null;
 
@@ -15,7 +13,7 @@ export function seedIfEmpty(): Promise<void> {
 
 async function doSeed(): Promise<void> {
   const existing = await db.meta.get(SEED_KEY);
-  if (existing?.value === CURRENT_SEED) return;
+  if (existing?.value === SEED_VERSION) return;
 
   const res = await fetch('/draws.json', { cache: 'no-cache' });
   if (!res.ok) throw new Error(`Failed to fetch draws.json: ${res.status}`);
@@ -24,6 +22,6 @@ async function doSeed(): Promise<void> {
   await db.transaction('rw', db.draws, db.meta, async () => {
     await db.draws.clear();
     await db.draws.bulkAdd(draws);
-    await db.meta.put({ key: SEED_KEY, value: CURRENT_SEED });
+    await db.meta.put({ key: SEED_KEY, value: SEED_VERSION });
   });
 }

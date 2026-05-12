@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { Draw } from '../data/types';
+import type { Draw } from '@/domain/types';
 
 interface MetaRow {
   key: string;
@@ -23,9 +23,9 @@ export class LotteryDB extends Dexie {
 export const db = new LotteryDB();
 
 if (import.meta.env.DEV) {
-  (window as unknown as { __db: LotteryDB }).__db = db;
-  // Lazy-import sync to avoid a circular module load; it imports `db` from here.
+  window.__db = db;
+  // Lazy-import to avoid a circular module load with sync.ts.
   void import('./sync').then(({ syncMissingDraws }) => {
-    (window as unknown as { __sync: typeof syncMissingDraws }).__sync = syncMissingDraws;
+    window.__sync = syncMissingDraws;
   });
 }

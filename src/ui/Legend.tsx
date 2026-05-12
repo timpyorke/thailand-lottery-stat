@@ -1,5 +1,5 @@
-import { rampColor } from '../data/stats';
-import type { ColorKind } from '../data/types';
+import { rampColor } from '@/domain/color';
+import type { ColorKind } from '@/domain/types';
 
 interface LegendProps {
   kind: ColorKind;

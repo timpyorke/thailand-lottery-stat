@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
-import { useDraws } from '../context/DrawsContext';
-import { Card, SectionLabel, PageHeader, Btn } from '../components';
+import { useDraws } from '@/context/DrawsContext';
+import { back2Num } from '@/domain/format';
+import { Btn, Card, PageHeader, SectionLabel } from '@/ui';
 
 const PER = 14;
 
@@ -123,9 +124,9 @@ export function ArchiveTab() {
                   <span style={{
                     display: 'inline-grid', placeItems: 'center',
                     width: 36, height: 30, borderRadius: 5,
-                    background: parseInt(d.back2, 10) === 21 ? 'var(--gold)' : 'var(--panel-2)',
-                    border: parseInt(d.back2, 10) === 21 ? '1px solid var(--gold)' : '1px solid var(--line-2)',
-                    color: parseInt(d.back2, 10) === 21 ? '#1a140a' : 'var(--ink)',
+                    background: back2Num(d) === 21 ? 'var(--gold)' : 'var(--panel-2)',
+                    border: back2Num(d) === 21 ? '1px solid var(--gold)' : '1px solid var(--line-2)',
+                    color: back2Num(d) === 21 ? '#1a140a' : 'var(--ink)',
                     fontWeight: 600,
                   }}>{d.back2}</span>
                 </div>

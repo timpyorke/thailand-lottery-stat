@@ -1,16 +1,14 @@
 import { db } from './index';
-import type { Draw } from '../data/types';
-import { fmt2 } from '../data/stats';
+import type { Draw } from '@/domain/types';
+import { cmpDraw, fmt2 } from '@/domain/format';
 
-// Newest-first array. Ordering by primary key 'date' is alphabetical
-// ("01 Apr 2007"), which is not chronological, so we sort by [y,m,d] in JS.
+/**
+ * Newest-first array. Primary-key ordering is alphabetical on the display
+ * string ("01 Apr 2007"), not chronological, so we sort by (y,m,d) in JS.
+ */
 export async function getAllDraws(): Promise<Draw[]> {
   const all = await db.draws.toArray();
-  all.sort((a, b) => {
-    if (a.y !== b.y) return b.y - a.y;
-    if (a.m !== b.m) return b.m - a.m;
-    return b.d - a.d;
-  });
+  all.sort((a, b) => -cmpDraw(a, b));
   return all;
 }
 

@@ -1,35 +1,25 @@
-import { useState, useMemo } from 'react';
-import { useDraws } from '../context/DrawsContext';
-import { back2FreqLast, rampColor, fmt2 } from '../data/stats';
-import { Card, SectionLabel, DotMatrix, Legend, PageHeader, Btn } from '../components';
+import { useMemo, useState } from 'react';
+import { useDraws } from '@/context/DrawsContext';
+import { back2FreqLast } from '@/stats/periods';
+import { TOP_N } from '@/domain/constants';
+import type { Draw } from '@/domain/types';
+import { Btn, Card, DotMatrix, Legend, PageHeader, SectionLabel } from '@/ui';
+import { PeriodPicker, type PeriodOption } from './PeriodPicker';
+import { TrendingRow } from './TrendingRow';
 
-const PERIOD_OPTIONS = ['All-time', 'Last 24 mo', 'Last 12 mo', 'Last 6 mo'] as const;
-type PeriodOption = typeof PERIOD_OPTIONS[number];
-
-interface PeriodPickerProps {
+interface PeriodSlice {
+  f: number[];
+  n: number;
   label: string;
-  value: PeriodOption;
-  onChange: (v: PeriodOption) => void;
-  options: readonly PeriodOption[];
-  accent: string;
 }
 
-function PeriodPicker({ label, value, onChange, options, accent }: PeriodPickerProps) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase' }}>{label}</div>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        {options.map(o => (
-          <button key={o} onClick={() => onChange(o)} className="mono" style={{
-            padding: '7px 11px', borderRadius: 6, fontSize: 11,
-            border: value === o ? `1px solid ${accent}` : '1px solid var(--line-2)',
-            color: value === o ? accent : 'var(--ink-dim)',
-            background: value === o ? 'rgba(217,170,90,0.06)' : 'transparent',
-          }}>{o}</button>
-        ))}
-      </div>
-    </div>
-  );
+function slice(period: PeriodOption, draws: Draw[], back2Freq: number[]): PeriodSlice {
+  switch (period) {
+    case 'All-time':   return { f: back2Freq,                n: draws.length, label: 'All-time'   };
+    case 'Last 24 mo': return { f: back2FreqLast(draws, 48), n: 48,           label: 'Last 24 mo' };
+    case 'Last 12 mo': return { f: back2FreqLast(draws, 24), n: 24,           label: 'Last 12 mo' };
+    case 'Last 6 mo':  return { f: back2FreqLast(draws, 12), n: 12,           label: 'Last 6 mo'  };
+  }
 }
 
 export function CompareTab() {
@@ -37,27 +27,19 @@ export function CompareTab() {
   const [periodA, setA] = useState<PeriodOption>('All-time');
   const [periodB, setB] = useState<PeriodOption>('Last 12 mo');
 
-  const a = useMemo(() => {
-    if (periodA === 'All-time')   return { f: back2Freq,            n: draws.length, label: 'All-time'   };
-    if (periodA === 'Last 24 mo') return { f: back2FreqLast(draws,48),    n: 48,           label: 'Last 24 mo' };
-    if (periodA === 'Last 12 mo') return { f: back2FreqLast(draws,24),    n: 24,           label: 'Last 12 mo' };
-    return                              { f: back2FreqLast(draws,12),    n: 12,           label: 'Last 6 mo'  };
-  }, [periodA, back2Freq, draws.length]);
+  const a = useMemo(() => slice(periodA, draws, back2Freq), [periodA, draws, back2Freq]);
+  const b = useMemo(() => slice(periodB, draws, back2Freq), [periodB, draws, back2Freq]);
 
-  const b = useMemo(() => {
-    if (periodB === 'All-time')   return { f: back2Freq,            n: draws.length, label: 'All-time'   };
-    if (periodB === 'Last 24 mo') return { f: back2FreqLast(draws,48),    n: 48,           label: 'Last 24 mo' };
-    if (periodB === 'Last 12 mo') return { f: back2FreqLast(draws,24),    n: 24,           label: 'Last 12 mo' };
-    return                              { f: back2FreqLast(draws,12),    n: 12,           label: 'Last 6 mo'  };
-  }, [periodB, back2Freq, draws.length]);
-
-  const diff = a.f.map((va, i) => (va / a.n * 100) - (b.f[i] / b.n * 100));
-  const diffMax = Math.max(...diff.map(Math.abs));
-  const aMax = Math.max(...a.f);
-  const bMax = Math.max(...b.f);
-
-  const upliftTop = diff.map((v, n) => ({ n, v })).sort((x, y) => y.v - x.v).slice(0, 5);
-  const downsideTop = diff.map((v, n) => ({ n, v })).sort((x, y) => x.v - y.v).slice(0, 5);
+  const { diff, diffMax, aMax, bMax, upliftTop, downsideTop } = useMemo(() => {
+    const diff = a.f.map((va, i) => (va / a.n * 100) - (b.f[i] / b.n * 100));
+    const diffMax = Math.max(...diff.map(Math.abs));
+    const aMax = Math.max(...a.f);
+    const bMax = Math.max(...b.f);
+    const ranked = diff.map((v, n) => ({ n, v }));
+    const upliftTop = [...ranked].sort((x, y) => y.v - x.v).slice(0, TOP_N);
+    const downsideTop = [...ranked].sort((x, y) => x.v - y.v).slice(0, TOP_N);
+    return { diff, diffMax, aMax, bMax, upliftTop, downsideTop };
+  }, [a, b]);
 
   const [hoveredA, setHoveredA] = useState<number | null>(null);
   const [hoveredB, setHoveredB] = useState<number | null>(null);
@@ -76,8 +58,8 @@ export function CompareTab() {
       />
       <Card label="Period pickers">
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-          <PeriodPicker label="Period A" value={periodA} onChange={setA} options={PERIOD_OPTIONS} accent="var(--gold)" />
-          <PeriodPicker label="Period B" value={periodB} onChange={setB} options={PERIOD_OPTIONS} accent="var(--cool)" />
+          <PeriodPicker label="Period A" value={periodA} onChange={setA} accent="var(--gold)" />
+          <PeriodPicker label="Period B" value={periodB} onChange={setB} accent="var(--cool)" />
         </div>
       </Card>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 18, alignItems: 'stretch' }}>
@@ -103,39 +85,11 @@ export function CompareTab() {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, alignItems: 'stretch' }}>
         <Card style={{ flex: 1 }} label="Trending up">
           <SectionLabel tag="Trending up" title={`Hotter in ${a.label}`} sub="Largest positive uplift per 100 draws." accent="var(--pos)" />
-          {upliftTop.map((it, i) => {
-            const t = Math.abs(it.v) / diffMax;
-            return (
-              <div key={it.n} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderBottom: '1px dashed var(--line)' }}>
-                <span className="mono" style={{ fontSize: 10, color: 'var(--ink-mute)', width: 18 }}>{String(i + 1).padStart(2, '0')}</span>
-                <div style={{ width: 30, height: 30, borderRadius: 6, background: rampColor(t, 'diff-pos'), display: 'grid', placeItems: 'center' }}>
-                  <span className="mono" style={{ fontSize: 11, fontWeight: 600, color: t > 0.55 ? '#0a1a10' : '#fff' }}>{fmt2(it.n)}</span>
-                </div>
-                <div style={{ flex: 1, height: 6, background: 'var(--bg-2)', borderRadius: 99, overflow: 'hidden' }}>
-                  <div style={{ width: `${t * 100}%`, height: '100%', background: rampColor(Math.max(0.4, t), 'diff-pos') }} />
-                </div>
-                <span className="mono" style={{ fontSize: 11, color: 'var(--pos)', minWidth: 54, textAlign: 'right' }}>+{it.v.toFixed(2)}/100</span>
-              </div>
-            );
-          })}
+          {upliftTop.map((it, i) => <TrendingRow key={it.n} rank={i + 1} n={it.n} v={it.v} max={diffMax} direction="up" />)}
         </Card>
         <Card style={{ flex: 1 }} label="Trending down">
           <SectionLabel tag="Trending down" title={`Colder in ${a.label}`} sub="Largest negative gap per 100 draws." accent="var(--neg)" />
-          {downsideTop.map((it, i) => {
-            const t = Math.abs(it.v) / diffMax;
-            return (
-              <div key={it.n} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderBottom: '1px dashed var(--line)' }}>
-                <span className="mono" style={{ fontSize: 10, color: 'var(--ink-mute)', width: 18 }}>{String(i + 1).padStart(2, '0')}</span>
-                <div style={{ width: 30, height: 30, borderRadius: 6, background: rampColor(t, 'diff-neg'), display: 'grid', placeItems: 'center' }}>
-                  <span className="mono" style={{ fontSize: 11, fontWeight: 600, color: t > 0.55 ? '#1a0a0a' : '#fff' }}>{fmt2(it.n)}</span>
-                </div>
-                <div style={{ flex: 1, height: 6, background: 'var(--bg-2)', borderRadius: 99, overflow: 'hidden' }}>
-                  <div style={{ width: `${t * 100}%`, height: '100%', background: rampColor(Math.max(0.4, t), 'diff-neg') }} />
-                </div>
-                <span className="mono" style={{ fontSize: 11, color: 'var(--neg)', minWidth: 54, textAlign: 'right' }}>{it.v.toFixed(2)}/100</span>
-              </div>
-            );
-          })}
+          {downsideTop.map((it, i) => <TrendingRow key={it.n} rank={i + 1} n={it.n} v={it.v} max={diffMax} direction="down" />)}
         </Card>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { TabId } from '../data/types';
+import type { TabId } from '@/domain/types';
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'overview', label: 'Overview' },

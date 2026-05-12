@@ -23,7 +23,8 @@
       "Bash(curl -s -m 15 \"https://huggingface.co/datasets/ANTDPU/ThaiGovernmentLotteryResults/resolve/main/lotto.csv\")",
       "Bash(curl -sL -m 30 \"https://huggingface.co/datasets/ANTDPU/ThaiGovernmentLotteryResults/resolve/main/lotto.csv\" -o /tmp/lotto.csv)",
       "Read(//tmp/**)",
-      "Bash(curl *)"
+      "Bash(curl *)",
+      "Bash(git rm *)"
     ]
   }
 }
