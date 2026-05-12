@@ -15,7 +15,15 @@
       "WebFetch(domain:github.com)",
       "Bash(curl -s \"https://lotto.api.rayriffy.com/list/1\")",
       "Bash(node *)",
-      "Bash(git mv *)"
+      "Bash(git mv *)",
+      "Bash(curl -s \"https://api.github.com/repos/vicha-w/thai-lotto-archive/contents/lottonumbers\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(f'total files: {len\\(d\\)}'\\); print\\('first 3:', [f['name'] for f in d[:3]]\\); print\\('last 3:', [f['name'] for f in d[-3:]]\\)\")",
+      "Bash(curl -s -m 8 \"https://lotto.api.rayriffy.com/list/1\")",
+      "Bash(curl -s -m 8 \"https://www.glo.or.th/api/lottery/getLatestLottery\")",
+      "Bash(curl -s -m 15 \"https://huggingface.co/datasets/ANTDPU/ThaiGovernmentLotteryResults/resolve/main/lotto.csv\")",
+      "Bash(curl -sL -m 30 \"https://huggingface.co/datasets/ANTDPU/ThaiGovernmentLotteryResults/resolve/main/lotto.csv\" -o /tmp/lotto.csv)",
+      "Read(//tmp/**)",
+      "Bash(curl *)"
     ]
   }
 }
