@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useDraws } from '../context/DrawsContext';
 import { fmt2, rampColor, MONTHS } from '../data/stats';
 import type { Draw } from '../data/types';
+import { drawsWhereBack2 } from '../db/queries';
 import { Card, SectionLabel, Kpi, RankItem, Legend, Pill, PageHeader, Btn } from '../components';
 
 interface NumberPickerProps {
@@ -132,12 +134,29 @@ interface NumberProfile {
   cooccurrence: { n: number; c: number }[];
 }
 
-function useNumberProfile(selected: number, draws: Draw[]): NumberProfile {
+// Map date → index in the newest-first draws array. Built once per draws
+// change and reused across selected-number changes.
+function useDateIndex(draws: Draw[]): Map<string, number> {
   return useMemo(() => {
-    // Hit indices in newest-first order
+    const m = new Map<string, number>();
+    for (let i = 0; i < draws.length; i++) m.set(draws[i].date, i);
+    return m;
+  }, [draws]);
+}
+
+function useNumberProfile(selected: number, draws: Draw[]): NumberProfile {
+  const dateIndex = useDateIndex(draws);
+  // Indexed lookup: only the rows where back2 === selected.
+  const hitRows = useLiveQuery(() => drawsWhereBack2(selected), [selected]);
+
+  return useMemo(() => {
     const hitIdx: number[] = [];
-    for (let i = 0; i < draws.length; i++) {
-      if (parseInt(draws[i].back2, 10) === selected) hitIdx.push(i);
+    if (hitRows) {
+      for (const row of hitRows) {
+        const i = dateIndex.get(row.date);
+        if (i !== undefined) hitIdx.push(i);
+      }
+      hitIdx.sort((a, b) => a - b);
     }
     const totalHits = hitIdx.length;
     const lastSeenIdx = hitIdx.length > 0 ? hitIdx[0] : -1;
@@ -189,7 +208,7 @@ function useNumberProfile(selected: number, draws: Draw[]): NumberProfile {
       .slice(0, 6);
 
     return { totalHits, hitsPerYear, yearLabels, lastSeenIdx, longestGap, cooccurrence };
-  }, [selected, draws]);
+  }, [selected, draws, hitRows, dateIndex]);
 }
 
 export function NumbersTab() {

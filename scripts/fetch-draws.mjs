@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const OUT = join(__dirname, '..', 'src', 'data', 'draws.json');
+const OUT = join(__dirname, '..', 'public', 'draws.json');
 const REPO = 'vicha-w/thai-lotto-archive';
 const RAW = `https://raw.githubusercontent.com/${REPO}/master/lottonumbers`;
 const API = `https://api.github.com/repos/${REPO}/contents/lottonumbers`;

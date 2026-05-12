@@ -1,5 +1,4 @@
 import type { Draw, FreqEntry, DerivedStats, ColorKind } from './types';
-import drawsRaw from './draws.json';
 
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -28,13 +27,11 @@ export function rampColor(t: number, kind: ColorKind): string {
   }
 }
 
-export const DRAWS: Draw[] = drawsRaw as Draw[];
-
-// Real back-2 frequency over the most-recent `count` draws.
-// DRAWS is sorted newest-first, so we slice from the head.
-export function back2FreqLast(count: number): number[] {
+// Back-2 frequency over the most-recent `count` draws. `draws` must be
+// newest-first (matches DrawsProvider output).
+export function back2FreqLast(draws: Draw[], count: number): number[] {
   const f = new Array(100).fill(0) as number[];
-  const slice = DRAWS.slice(0, Math.min(count, DRAWS.length));
+  const slice = draws.slice(0, Math.min(count, draws.length));
   for (const d of slice) {
     const n = parseInt(d.back2, 10);
     if (Number.isFinite(n)) f[n]++;

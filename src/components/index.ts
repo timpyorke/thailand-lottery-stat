@@ -8,3 +8,4 @@ export { Btn } from './Btn';
 export { PageHeader } from './PageHeader';
 export { DotMatrix } from './DotMatrix';
 export { TopBar } from './TopBar';
+export { BootSplash } from './BootSplash';

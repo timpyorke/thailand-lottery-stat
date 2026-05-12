@@ -39,16 +39,16 @@ export function CompareTab() {
 
   const a = useMemo(() => {
     if (periodA === 'All-time')   return { f: back2Freq,            n: draws.length, label: 'All-time'   };
-    if (periodA === 'Last 24 mo') return { f: back2FreqLast(48),    n: 48,           label: 'Last 24 mo' };
-    if (periodA === 'Last 12 mo') return { f: back2FreqLast(24),    n: 24,           label: 'Last 12 mo' };
-    return                              { f: back2FreqLast(12),    n: 12,           label: 'Last 6 mo'  };
+    if (periodA === 'Last 24 mo') return { f: back2FreqLast(draws,48),    n: 48,           label: 'Last 24 mo' };
+    if (periodA === 'Last 12 mo') return { f: back2FreqLast(draws,24),    n: 24,           label: 'Last 12 mo' };
+    return                              { f: back2FreqLast(draws,12),    n: 12,           label: 'Last 6 mo'  };
   }, [periodA, back2Freq, draws.length]);
 
   const b = useMemo(() => {
     if (periodB === 'All-time')   return { f: back2Freq,            n: draws.length, label: 'All-time'   };
-    if (periodB === 'Last 24 mo') return { f: back2FreqLast(48),    n: 48,           label: 'Last 24 mo' };
-    if (periodB === 'Last 12 mo') return { f: back2FreqLast(24),    n: 24,           label: 'Last 12 mo' };
-    return                              { f: back2FreqLast(12),    n: 12,           label: 'Last 6 mo'  };
+    if (periodB === 'Last 24 mo') return { f: back2FreqLast(draws,48),    n: 48,           label: 'Last 24 mo' };
+    if (periodB === 'Last 12 mo') return { f: back2FreqLast(draws,24),    n: 24,           label: 'Last 12 mo' };
+    return                              { f: back2FreqLast(draws,12),    n: 12,           label: 'Last 6 mo'  };
   }, [periodB, back2Freq, draws.length]);
 
   const diff = a.f.map((va, i) => (va / a.n * 100) - (b.f[i] / b.n * 100));

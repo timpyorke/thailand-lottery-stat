@@ -14,7 +14,8 @@
       "WebSearch",
       "WebFetch(domain:github.com)",
       "Bash(curl -s \"https://lotto.api.rayriffy.com/list/1\")",
-      "Bash(node *)"
+      "Bash(node *)",
+      "Bash(git mv *)"
     ]
   }
 }

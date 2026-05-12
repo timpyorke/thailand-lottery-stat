@@ -1,17 +1,33 @@
 import { createContext, useContext, useMemo } from 'react';
 import type { ReactNode } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import type { DerivedStats } from '../data/types';
-import { DRAWS, deriveStats } from '../data/stats';
+import { deriveStats } from '../data/stats';
+import { getAllDraws } from '../db/queries';
+import { seedIfEmpty } from '../db/seed';
 
 const DrawsContext = createContext<DerivedStats | null>(null);
 
 export function DrawsProvider({ children }: { children: ReactNode }) {
-  const value = useMemo(() => deriveStats(DRAWS), []);
+  const draws = useLiveQuery(async () => {
+    await seedIfEmpty();
+    return getAllDraws();
+  }, []);
+
+  const value = useMemo(
+    () => (draws ? deriveStats(draws) : null),
+    [draws],
+  );
+
   return <DrawsContext.Provider value={value}>{children}</DrawsContext.Provider>;
+}
+
+export function useDrawsRaw(): DerivedStats | null {
+  return useContext(DrawsContext);
 }
 
 export function useDraws(): DerivedStats {
   const ctx = useContext(DrawsContext);
-  if (!ctx) throw new Error('useDraws must be used within DrawsProvider');
+  if (!ctx) throw new Error('useDraws must be used after DrawsProvider has finished loading');
   return ctx;
 }
