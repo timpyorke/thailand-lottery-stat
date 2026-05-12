@@ -89,30 +89,38 @@ function MatrixCard({ kind, title, tag, sub, freq, max, total, accent, highlight
   );
 }
 
-function AllTimeExtras({ allTimeFreq, totalDraws }: { allTimeFreq: number[]; totalDraws: number }) {
+function AllTimeExtras({ allTimeTop, allTimeBot, totalDraws, oldestDate }: {
+  allTimeTop: FreqEntry[]; allTimeBot: FreqEntry[]; totalDraws: number; oldestDate: string;
+}) {
+  const expected = totalDraws / 100;
+  const hot = allTimeTop[0];
+  const cold = allTimeBot[0];
   return (
     <div style={{ display: 'flex', gap: 10 }}>
-      <Kpi label="Total draws" value={totalDraws.toLocaleString()} sub="since Jan 2002" mono />
-      <Kpi label="Hottest" value="27" sub={`${allTimeFreq[27]} hits · 1.74×`} trend={+12.4} mono />
-      <Kpi label="Coldest" value="33" sub={`${allTimeFreq[33]} hits · 0.61×`} trend={-8.1} mono />
-      <Kpi label="χ² uniformity" value="0.42" sub="p = 0.71 — uniform" mono />
+      <Kpi label="Total draws" value={totalDraws.toLocaleString()} sub={`since ${oldestDate}`} mono />
+      <Kpi label="Hottest" value={fmt2(hot.n)} sub={`${hot.c} hits · ${(hot.c / expected).toFixed(2)}×`} mono />
+      <Kpi label="Coldest" value={fmt2(cold.n)} sub={`${cold.c} hits · ${(cold.c / expected).toFixed(2)}×`} mono />
+      <Kpi label="Expected" value={expected.toFixed(1)} sub="hits per number" mono />
     </div>
   );
 }
 
-function TodayExtras() {
+function TodayExtras({ latest }: { latest: import('../data/types').Draw }) {
   return (
     <div style={{ display: 'flex', gap: 10 }}>
-      <Kpi label="Last 2-digit back" value="21" sub="just drawn" mono />
-      <Kpi label="3-digit front" value="428 · 916" sub="latest draw" mono />
-      <Kpi label="3-digit back" value="057 · 283" sub="latest draw" mono />
-      <Kpi label="First prize" value="748321" sub="6-digit · grand" mono />
+      <Kpi label="Last 2-digit back" value={latest.back2 || '--'} sub="just drawn" mono />
+      <Kpi label="3-digit front" value={latest.f3.length ? latest.f3.join(' · ') : '—'} sub="latest draw" mono />
+      <Kpi label="3-digit back" value={latest.b3.length ? latest.b3.slice(0, 2).join(' · ') : '—'} sub="latest draw" mono />
+      <Kpi label="First prize" value={latest.first || '--'} sub="6-digit · grand" mono />
     </div>
   );
 }
 
 export function OverviewTab() {
-  const { allTimeFreq, allTimeMax, allTimeTop, allTimeBot, todayFreq, todayMax, todayTop, totalDraws, todayDate } = useDraws();
+  const { draws, allTimeFreq, allTimeMax, allTimeTop, allTimeBot, todayFreq, todayMax, todayTop, todayTotal, totalDraws, todayDate } = useDraws();
+  const latest = draws[0];
+  const oldest = draws[draws.length - 1];
+  const latestBack2 = parseInt(latest?.back2 ?? '0', 10);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }} data-screen-label="Overview">
@@ -121,7 +129,7 @@ export function OverviewTab() {
         title="2-digit number frequency"
         sub="Each cell is a number 00–99. Brighter = more frequent. Compare the long-run distribution against the most recent draw."
         controls={<>
-          <Btn>last 24 yrs ▾</Btn>
+          <Btn>last {Math.round((latest.y - oldest.y) + 1)} yrs ▾</Btn>
           <Btn>2-digit back ▾</Btn>
           <Btn variant="primary">Export ▢</Btn>
         </>}
@@ -132,17 +140,17 @@ export function OverviewTab() {
             kind="warm" tag="Section A · All-time" title="All-time stat"
             sub="Frequency of each 2-digit back across every recorded draw."
             freq={allTimeFreq} max={allTimeMax} total={totalDraws}
-            accent="var(--gold)" highlight={[27]} hot={allTimeTop} cold={allTimeBot}
-            extras={<AllTimeExtras allTimeFreq={allTimeFreq} totalDraws={totalDraws} />}
+            accent="var(--gold)" highlight={[latestBack2]} hot={allTimeTop} cold={allTimeBot}
+            extras={<AllTimeExtras allTimeTop={allTimeTop} allTimeBot={allTimeBot} totalDraws={totalDraws} oldestDate={oldest?.date ?? ''} />}
           />
         </div>
         <div data-screen-label="Current date stat" style={{ display: 'flex' }}>
           <MatrixCard
             kind="cool" tag={`Section B · ${todayDate}`} title="Current date stat"
-            sub="Frequency on this calendar date across 24 years, with the freshly drawn number highlighted."
-            freq={todayFreq} max={todayMax} total={24}
-            accent="var(--cool)" highlight={[21]} hot={todayTop}
-            extras={<TodayExtras />}
+            sub={`Frequency on this calendar date across ${todayTotal} years, with the freshly drawn number highlighted.`}
+            freq={todayFreq} max={todayMax} total={todayTotal}
+            accent="var(--cool)" highlight={[latestBack2]} hot={todayTop}
+            extras={<TodayExtras latest={latest} />}
           />
         </div>
       </div>
@@ -151,7 +159,7 @@ export function OverviewTab() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <div className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>READING</div>
             <div style={{ fontSize: 13, color: 'var(--ink-dim)', maxWidth: 780 }}>
-              The all-time grid is close to uniform — χ² fails to reject randomness. Today's draw <span className="mono" style={{ color: 'var(--ink)' }}>21</span> sits in a moderately warm cell on the long-run map (rank 31 of 100), and is unusually hot on this calendar date (3 of 24 years).
+              Latest 2-digit back <span className="mono" style={{ color: 'var(--ink)' }}>{latest?.back2}</span> appeared <span className="mono" style={{ color: 'var(--ink)' }}>{allTimeFreq[latestBack2]}</span> times across the long-run grid (expected ≈ {(totalDraws / 100).toFixed(1)}), and <span className="mono" style={{ color: 'var(--ink)' }}>{todayFreq[latestBack2]}</span> of {todayTotal} times on this calendar date.
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>

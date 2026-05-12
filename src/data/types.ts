@@ -29,6 +29,7 @@ export interface DerivedStats {
   todayFreq: number[];
   todayMax: number;
   todayTop: FreqEntry[];
+  todayTotal: number;
   back2Freq: number[];
   back2Max: number;
   back2Top: FreqEntry[];

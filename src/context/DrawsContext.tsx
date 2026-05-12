@@ -1,12 +1,12 @@
 import { createContext, useContext, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import type { DerivedStats } from '../data/types';
-import { MOCK_DRAWS, deriveStats } from '../data/stats';
+import { DRAWS, deriveStats } from '../data/stats';
 
 const DrawsContext = createContext<DerivedStats | null>(null);
 
 export function DrawsProvider({ children }: { children: ReactNode }) {
-  const value = useMemo(() => deriveStats(MOCK_DRAWS), []);
+  const value = useMemo(() => deriveStats(DRAWS), []);
   return <DrawsContext.Provider value={value}>{children}</DrawsContext.Provider>;
 }
 
