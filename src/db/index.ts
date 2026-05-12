@@ -24,4 +24,8 @@ export const db = new LotteryDB();
 
 if (import.meta.env.DEV) {
   (window as unknown as { __db: LotteryDB }).__db = db;
+  // Lazy-import sync to avoid a circular module load; it imports `db` from here.
+  void import('./sync').then(({ syncMissingDraws }) => {
+    (window as unknown as { __sync: typeof syncMissingDraws }).__sync = syncMissingDraws;
+  });
 }
