@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A purely client-side dashboard (Vite + React 18 + TypeScript, no backend) that visualises Thai Government Lottery (GLO) draw history. Five tabs — Overview, Numbers, Patterns, Compare, Archive — all read from a single in-browser IndexedDB store seeded from `public/draws.json` on first load.
+A purely client-side dashboard (Vite + React 18 + TypeScript, no backend) that visualises Thai Government Lottery (GLO) draw history. Six tabs — Overview, Forecast, Numbers, Patterns, Compare, Archive — all read from a single in-browser IndexedDB store seeded from `public/draws.json` on first load. The Forecast tab ranks 00–99 by a weighted blend of historical signals and is explicitly a **heuristic ranking**, not a prediction model (the lottery is random).
 
 ## Commands
 
@@ -45,7 +45,7 @@ Dependency direction is strictly downward: `app → features → (ui, stats, con
 | `rampColor` | `@/domain/color` |
 | `parseVichaText` (vicha-w draw file → `Draw`) | `@/domain/parse` |
 | `TOP_N`, `TOP_N_WIDE`, `CO_OCCUR_N`, `SEED_VERSION`, `YEAR_PERIODS`, `YearPeriod`, vicha URLs | `@/domain/constants` |
-| `deriveStats`, `back2Freq`, `topN`, `botN`, `back2FreqLast`, `buildNumberProfile`, `filterByYearPeriod`, `chiSquareGoodnessOfFit` | `@/stats/*` |
+| `deriveStats`, `back2Freq`, `topN`, `botN`, `back2FreqLast`, `buildNumberProfile`, `filterByYearPeriod`, `chiSquareGoodnessOfFit`, `buildForecast`, `PRESET_WEIGHTS`, `nextDrawDate`, `daysUntil` | `@/stats/*` |
 | `drawsToCsv`, `downloadText` | `@/lib/exportCsv` |
 | `db`, `LotteryDB`, `getAllDraws`, `drawsWhereBack2`, `putDraw` | `@/db/*` |
 | `useDraws`, `DrawsProvider`, `RequireDraws` | `@/context/*` |

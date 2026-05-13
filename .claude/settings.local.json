@@ -26,7 +26,8 @@
       "Bash(curl *)",
       "Bash(git rm *)",
       "Bash(awk 'NR==52' /home/timp/projects/thailand-lottery-stat/src/features/archive/ArchiveTab.tsx)",
-      "Bash(xxd)"
+      "Bash(xxd)",
+      "Bash(xargs basename -a)"
     ]
   }
 }

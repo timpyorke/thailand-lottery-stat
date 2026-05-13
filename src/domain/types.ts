@@ -16,7 +16,7 @@ export interface FreqEntry {
 
 export type ColorKind = 'warm' | 'cool' | 'diff-pos' | 'diff-neg';
 
-export type TabId = 'overview' | 'numbers' | 'patterns' | 'compare' | 'archive';
+export type TabId = 'overview' | 'forecast' | 'numbers' | 'patterns' | 'compare' | 'archive';
 
 export interface DerivedStats {
   draws: Draw[];

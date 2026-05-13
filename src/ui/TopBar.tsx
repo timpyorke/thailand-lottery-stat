@@ -4,6 +4,7 @@ import type { TabId } from '@/domain/types';
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'forecast', label: 'Forecast' },
   { id: 'numbers',  label: 'Numbers'  },
   { id: 'patterns', label: 'Patterns' },
   { id: 'compare',  label: 'Compare'  },
