@@ -24,7 +24,9 @@
       "Bash(curl -sL -m 30 \"https://huggingface.co/datasets/ANTDPU/ThaiGovernmentLotteryResults/resolve/main/lotto.csv\" -o /tmp/lotto.csv)",
       "Read(//tmp/**)",
       "Bash(curl *)",
-      "Bash(git rm *)"
+      "Bash(git rm *)",
+      "Bash(awk 'NR==52' /home/timp/projects/thailand-lottery-stat/src/features/archive/ArchiveTab.tsx)",
+      "Bash(xxd)"
     ]
   }
 }

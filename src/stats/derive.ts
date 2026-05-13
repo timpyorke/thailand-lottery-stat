@@ -3,7 +3,7 @@ import { back2Num } from '@/domain/format';
 import { TOP_N, TOP_N_WIDE } from '@/domain/constants';
 
 /** Count back-2 hits per 00–99 across the given draws. */
-function back2Freq(draws: Draw[]): number[] {
+export function back2Freq(draws: Draw[]): number[] {
   const f = new Array(100).fill(0) as number[];
   for (const d of draws) {
     const n = back2Num(d);
@@ -16,11 +16,11 @@ function rank(freq: number[]): FreqEntry[] {
   return freq.map((c, n) => ({ n, c }));
 }
 
-function topN(freq: number[], n: number): FreqEntry[] {
+export function topN(freq: number[], n: number): FreqEntry[] {
   return [...rank(freq)].sort((a, b) => b.c - a.c).slice(0, n);
 }
 
-function botN(freq: number[], n: number): FreqEntry[] {
+export function botN(freq: number[], n: number): FreqEntry[] {
   return [...rank(freq)].sort((a, b) => a.c - b.c).slice(0, n);
 }
 

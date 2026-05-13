@@ -1,20 +1,41 @@
+import { useMemo, useState } from 'react';
 import { useDraws } from '@/context/DrawsContext';
 import { back2Num } from '@/domain/format';
-import { Btn, Card, PageHeader } from '@/ui';
+import { TOP_N, type YearPeriod } from '@/domain/constants';
+import { back2Freq, topN, botN } from '@/stats/derive';
+import { filterByYearPeriod } from '@/stats/yearFilter';
+import { drawsToCsv, downloadText } from '@/lib/exportCsv';
+import { Btn, Card, PageHeader, YearFilter } from '@/ui';
 import { MatrixCard } from './MatrixCard';
 import { AllTimeExtras } from './AllTimeExtras';
 import { TodayExtras } from './TodayExtras';
 
 export function OverviewTab() {
   const {
-    draws, allTimeFreq, allTimeMax, allTimeTop, allTimeBot,
-    todayFreq, todayMax, todayTop, todayTotal, totalDraws, todayDate,
+    draws, todayFreq, todayMax, todayTop, todayTotal, todayDate,
   } = useDraws();
 
+  const [period, setPeriod] = useState<YearPeriod>('All-time');
+
+  const { filtered, filteredFreq, filteredMax, filteredTop, filteredBot, filteredTotal } = useMemo(() => {
+    const filtered = filterByYearPeriod(draws, period);
+    const f = back2Freq(filtered);
+    return {
+      filtered,
+      filteredFreq: f,
+      filteredMax: Math.max(...f, 1),
+      filteredTop: topN(f, TOP_N),
+      filteredBot: botN(f, TOP_N),
+      filteredTotal: filtered.length,
+    };
+  }, [draws, period]);
+
   const latest = draws[0];
-  const oldest = draws[draws.length - 1];
+  const oldest = filtered[filtered.length - 1];
   const latestBack2 = latest ? back2Num(latest) ?? 0 : 0;
-  const yearsCovered = latest && oldest ? latest.y - oldest.y + 1 : 0;
+  const sectionATag = period === 'All-time' ? 'Section A · All-time' : `Section A · ${period}`;
+  const sectionATitle = period === 'All-time' ? 'All-time stat' : `${period} stat`;
+  const exportFilename = `lottery-${period.toLowerCase().replace(/\s+/g, '-')}.csv`;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }} data-screen-label="Overview">
@@ -23,19 +44,18 @@ export function OverviewTab() {
         title="2-digit number frequency"
         sub="Each cell is a number 00–99. Brighter = more frequent. Compare the long-run distribution against the most recent draw."
         controls={<>
-          <Btn>last {yearsCovered} yrs ▾</Btn>
-          <Btn>2-digit back ▾</Btn>
-          <Btn variant="primary">Export ▢</Btn>
+          <YearFilter value={period} onChange={setPeriod} />
+          <Btn variant="primary" onClick={() => downloadText(drawsToCsv(filtered), exportFilename)}>Export ▢</Btn>
         </>}
       />
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, alignItems: 'stretch' }}>
         <div data-screen-label="All-time stat" style={{ display: 'flex' }}>
           <MatrixCard
-            kind="warm" tag="Section A · All-time" title="All-time stat"
-            sub="Frequency of each 2-digit back across every recorded draw."
-            freq={allTimeFreq} max={allTimeMax} total={totalDraws}
-            accent="var(--gold)" highlight={[latestBack2]} hot={allTimeTop} cold={allTimeBot}
-            extras={<AllTimeExtras allTimeTop={allTimeTop} allTimeBot={allTimeBot} totalDraws={totalDraws} oldestDate={oldest?.date ?? ''} />}
+            kind="warm" tag={sectionATag} title={sectionATitle}
+            sub={`Frequency of each 2-digit back across ${filteredTotal.toLocaleString()} draws.`}
+            freq={filteredFreq} max={filteredMax} total={filteredTotal}
+            accent="var(--gold)" highlight={[latestBack2]} hot={filteredTop} cold={filteredBot}
+            extras={<AllTimeExtras allTimeTop={filteredTop} allTimeBot={filteredBot} totalDraws={filteredTotal} oldestDate={oldest?.date ?? ''} />}
           />
         </div>
         <div data-screen-label="Current date stat" style={{ display: 'flex' }}>
@@ -49,16 +69,10 @@ export function OverviewTab() {
         </div>
       </div>
       <Card>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 18, flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>READING</div>
-            <div style={{ fontSize: 13, color: 'var(--ink-dim)', maxWidth: 780 }}>
-              Latest 2-digit back <span className="mono" style={{ color: 'var(--ink)' }}>{latest?.back2}</span> appeared <span className="mono" style={{ color: 'var(--ink)' }}>{allTimeFreq[latestBack2]}</span> times across the long-run grid (expected ≈ {(totalDraws / 100).toFixed(1)}), and <span className="mono" style={{ color: 'var(--ink)' }}>{todayFreq[latestBack2]}</span> of {todayTotal} times on this calendar date.
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <Btn>open notebook ↗</Btn>
-            <Btn>share view ↗</Btn>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>READING</div>
+          <div style={{ fontSize: 13, color: 'var(--ink-dim)', maxWidth: 980 }}>
+            Latest 2-digit back <span className="mono" style={{ color: 'var(--ink)' }}>{latest?.back2}</span> appeared <span className="mono" style={{ color: 'var(--ink)' }}>{filteredFreq[latestBack2]}</span> times in this window (expected ≈ {(filteredTotal / 100).toFixed(1)}), and <span className="mono" style={{ color: 'var(--ink)' }}>{todayFreq[latestBack2]}</span> of {todayTotal} times on this calendar date.
           </div>
         </div>
       </Card>

@@ -1,7 +1,10 @@
 import { useState, useMemo } from 'react';
 import { useDraws } from '@/context/DrawsContext';
 import { back2Num } from '@/domain/format';
+import type { Draw } from '@/domain/types';
+import { drawsToCsv, downloadText } from '@/lib/exportCsv';
 import { Btn, Card, PageHeader, SectionLabel } from '@/ui';
+import { DrawDetail } from './DrawDetail';
 
 const PER = 14;
 
@@ -10,6 +13,7 @@ export function ArchiveTab() {
   const [query, setQuery] = useState('');
   const [year, setYear] = useState<number | 'All'>('All');
   const [page, setPage] = useState(0);
+  const [openDraw, setOpenDraw] = useState<Draw | null>(null);
 
   const yearStats = useMemo(() => {
     const m = new Map<number, number>();
@@ -45,7 +49,7 @@ export function ArchiveTab() {
             <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} placeholder="search number or date..." className="mono"
               style={{ background: 'none', border: 0, outline: 'none', color: 'var(--ink)', fontSize: 12, minWidth: 220 }} />
           </div>
-          <Btn variant="primary">Export CSV ▢</Btn>
+          <Btn variant="primary" onClick={() => downloadText(drawsToCsv(filtered), `lottery-archive-${year === 'All' ? 'all' : year}.csv`)}>Export CSV ▢</Btn>
         </>}
       />
       <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: 18, alignItems: 'stretch' }}>
@@ -131,7 +135,7 @@ export function ArchiveTab() {
                   }}>{d.back2}</span>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <button className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)', padding: '4px 8px', borderRadius: 5, border: '1px solid var(--line-2)' }}>open ↗</button>
+                  <button onClick={() => setOpenDraw(d)} className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)', padding: '4px 8px', borderRadius: 5, border: '1px solid var(--line-2)', background: 'transparent', cursor: 'pointer' }}>open ↗</button>
                 </div>
               </div>
             ))}
@@ -141,6 +145,7 @@ export function ArchiveTab() {
           </div>
         </Card>
       </div>
+      <DrawDetail draw={openDraw} onClose={() => setOpenDraw(null)} />
     </div>
   );
 }

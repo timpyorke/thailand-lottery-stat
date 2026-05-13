@@ -8,3 +8,4 @@ export { Pill } from './Pill';
 export { RankItem } from './RankItem';
 export { SectionLabel } from './SectionLabel';
 export { TopBar } from './TopBar';
+export { YearFilter } from './YearFilter';

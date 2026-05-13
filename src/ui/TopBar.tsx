@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { TabId } from '@/domain/types';
 
@@ -15,7 +16,23 @@ interface TopBarProps {
   todayDate: string;
 }
 
+function formatClock(d: Date): string {
+  const hh = d.getHours().toString().padStart(2, '0');
+  const mm = d.getMinutes().toString().padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+function useClock(): string {
+  const [now, setNow] = useState(() => formatClock(new Date()));
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(formatClock(new Date())), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
+
 export function TopBar({ tab, setTab, todayDate }: TopBarProps) {
+  const clock = useClock();
   return (
     <header style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -49,10 +66,8 @@ export function TopBar({ tab, setTab, todayDate }: TopBarProps) {
           fontSize: 11, color: 'var(--ink-dim)', display: 'flex', alignItems: 'center', gap: 8,
         }}>
           <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: 99, background: 'var(--pos)', boxShadow: '0 0 8px var(--pos)' }} />
-          live · {todayDate} · 14:32
+          live · {todayDate} · {clock}
         </div>
-        <button className="mono" style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--line-2)', fontSize: 11, color: 'var(--ink-dim)' }}>EN / TH</button>
-        <div style={{ width: 30, height: 30, borderRadius: 99, background: 'var(--panel-2)', border: '1px solid var(--line-2)', display: 'grid', placeItems: 'center', fontSize: 12, color: 'var(--ink-dim)' }}>K</div>
       </div>
     </header>
   );

@@ -6,6 +6,7 @@ import type { Draw } from '@/domain/types';
 import { Btn, Card, DotMatrix, Legend, PageHeader, SectionLabel } from '@/ui';
 import { PeriodPicker, type PeriodOption } from './PeriodPicker';
 import { TrendingRow } from './TrendingRow';
+import { deleteSnapshot, loadSnapshots, saveSnapshot, type Snapshot } from './snapshots';
 
 interface PeriodSlice {
   f: number[];
@@ -22,10 +23,17 @@ function slice(period: PeriodOption, draws: Draw[], back2Freq: number[]): Period
   }
 }
 
+function formatStamp(ms: number): string {
+  const d = new Date(ms);
+  const mm = d.toLocaleString('en', { month: 'short' });
+  return `${mm} ${d.getDate()}`;
+}
+
 export function CompareTab() {
   const { draws, back2Freq } = useDraws();
   const [periodA, setA] = useState<PeriodOption>('All-time');
   const [periodB, setB] = useState<PeriodOption>('Last 12 mo');
+  const [snaps, setSnaps] = useState<Snapshot[]>(() => loadSnapshots());
 
   const a = useMemo(() => slice(periodA, draws, back2Freq), [periodA, draws, back2Freq]);
   const b = useMemo(() => slice(periodB, draws, back2Freq), [periodB, draws, back2Freq]);
@@ -45,6 +53,10 @@ export function CompareTab() {
   const [hoveredB, setHoveredB] = useState<number | null>(null);
   const [hoveredD, setHoveredD] = useState<number | null>(null);
 
+  const handleSave = () => setSnaps(saveSnapshot({ periodA, periodB }));
+  const handleRestore = (s: Snapshot) => { setA(s.periodA); setB(s.periodB); };
+  const handleDelete = (id: string) => setSnaps(deleteSnapshot(id));
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }} data-screen-label="Compare">
       <PageHeader
@@ -52,8 +64,7 @@ export function CompareTab() {
         title="Hot vs cold across periods"
         sub="Pick two date windows. The middle matrix shows where each number got hotter (green) or colder (red) per 100 draws."
         controls={<>
-          <Btn>2-digit back ▾</Btn>
-          <Btn variant="primary">Save snapshot</Btn>
+          <Btn variant="primary" onClick={handleSave}>Save snapshot</Btn>
         </>}
       />
       <Card label="Period pickers">
@@ -61,6 +72,27 @@ export function CompareTab() {
           <PeriodPicker label="Period A" value={periodA} onChange={setA} accent="var(--gold)" />
           <PeriodPicker label="Period B" value={periodB} onChange={setB} accent="var(--cool)" />
         </div>
+        {snaps.length > 0 && (
+          <div style={{ marginTop: 18 }}>
+            <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 8 }}>Saved snapshots</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {snaps.map(s => (
+                <div key={s.id} className="mono" style={{
+                  display: 'flex', alignItems: 'center', gap: 8,
+                  padding: '6px 8px 6px 10px', borderRadius: 6,
+                  border: '1px solid var(--line-2)', background: 'var(--bg-2)', fontSize: 11,
+                }}>
+                  <button onClick={() => handleRestore(s)} style={{
+                    background: 'none', border: 0, color: 'var(--ink-dim)', cursor: 'pointer', padding: 0,
+                  }}>{s.periodA} × {s.periodB} · <span style={{ color: 'var(--ink-mute)' }}>{formatStamp(s.createdAt)}</span></button>
+                  <button onClick={() => handleDelete(s.id)} aria-label="delete snapshot" style={{
+                    background: 'none', border: 0, color: 'var(--ink-mute)', cursor: 'pointer', padding: 0, fontSize: 12,
+                  }}>×</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </Card>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 18, alignItems: 'stretch' }}>
         <Card style={{ flex: 1 }} label="Period A matrix">

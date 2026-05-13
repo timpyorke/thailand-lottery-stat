@@ -7,6 +7,10 @@ export const TOP_N = 5;
 export const TOP_N_WIDE = 10;
 export const CO_OCCUR_N = 6;
 
+// Year-window filter offered on Overview / Numbers / Patterns.
+export const YEAR_PERIODS = ['All-time', 'Last 10y', 'Last 5y', 'Last 1y'] as const;
+export type YearPeriod = typeof YEAR_PERIODS[number];
+
 // Upstream archive used by both the offline fetch script and the in-browser
 // live sync. Rich-data source: FIRST, TWO, THREE_FIRST/LAST per draw.
 export const VICHA_REPO = 'vicha-w/thai-lotto-archive';

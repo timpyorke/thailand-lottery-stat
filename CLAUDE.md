@@ -28,8 +28,9 @@ src/
   domain/      pure foundation: types, format, color, parse, constants
   db/          Dexie schema, seed, sync, queries
   stats/       pure aggregations over Draw[] (no React, no DB)
+  lib/         browser-only helpers (CSV export, etc.)
   context/     React provider + RequireDraws gate
-  ui/          presentational components (Card, Btn, DotMatrix, …)
+  ui/          presentational components (Card, Btn, DotMatrix, YearFilter, …)
   features/    one folder per tab; owns its sub-components + hooks
 ```
 
@@ -43,10 +44,13 @@ Dependency direction is strictly downward: `app → features → (ui, stats, con
 | `fmt2`, `MONTHS`, `monthLabel`, `drawKey`, `cmpDraw`, `back2Num` | `@/domain/format` |
 | `rampColor` | `@/domain/color` |
 | `parseVichaText` (vicha-w draw file → `Draw`) | `@/domain/parse` |
-| `TOP_N`, `TOP_N_WIDE`, `CO_OCCUR_N`, `SEED_VERSION`, vicha URLs | `@/domain/constants` |
-| `deriveStats`, `back2FreqLast`, `buildNumberProfile` | `@/stats/*` |
+| `TOP_N`, `TOP_N_WIDE`, `CO_OCCUR_N`, `SEED_VERSION`, `YEAR_PERIODS`, `YearPeriod`, vicha URLs | `@/domain/constants` |
+| `deriveStats`, `back2Freq`, `topN`, `botN`, `back2FreqLast`, `buildNumberProfile`, `filterByYearPeriod`, `chiSquareGoodnessOfFit` | `@/stats/*` |
+| `drawsToCsv`, `downloadText` | `@/lib/exportCsv` |
 | `db`, `LotteryDB`, `getAllDraws`, `drawsWhereBack2`, `putDraw` | `@/db/*` |
 | `useDraws`, `DrawsProvider`, `RequireDraws` | `@/context/*` |
+| `usePinnedNumbers` (★ favourites) | `@/features/numbers/usePinnedNumbers` |
+| `loadSnapshots`, `saveSnapshot`, `deleteSnapshot` | `@/features/compare/snapshots` |
 
 ## Path aliases
 
@@ -97,6 +101,17 @@ When writing aggregation code that reads `first`/`f3`/`b3`, **guard against empt
 Per-number lookups (Numbers tab) use the `back2` index via `drawsWhereBack2(selected)` so changing the selected number doesn't re-scan all rows. For full aggregations (Patterns, Overview, Compare period filters), the entire array is already in memory from `useDraws()` — scan it in JS. With N ≈ 618, indexed queries are only worth introducing for selective lookups, not full aggregations.
 
 The dev-only escape hatch `window.__db` and `window.__sync` (set in `@/db/index`) let you poke at the DB from DevTools — useful for verifying writes via `__db.draws.put(...)` and forcing a sync run.
+
+## Client-side persistence beyond IndexedDB
+
+User preferences live in `localStorage`:
+
+| Key | Owner | Shape |
+|---|---|---|
+| `lottery.pinned` | `@/features/numbers/usePinnedNumbers` | `number[]` (0–99, ★ on Numbers picker) |
+| `lottery.compare.snapshots` | `@/features/compare/snapshots` | `Snapshot[]` (period-pair presets, capped at 20) |
+
+These survive across sessions but never leave the browser. Wipe via DevTools → Application → Local Storage when you need a clean slate.
 
 ## `scripts/fetch-draws.mjs`
 
