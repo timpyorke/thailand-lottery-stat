@@ -21,18 +21,18 @@ export function MonthCalendarHeat({ n, draws }: { n: number; draws: Draw[] }) {
   return (
     <div>
       <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 8 }}>
-        Seasonality · monthly halves (max {max})
+        ฤดูกาล · ครึ่งเดือน (สูงสุด {max})
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '40px repeat(12,1fr)', gap: 4, alignItems: 'center' }}>
         <div></div>
         {MONTHS.map(m => <div key={m} className="mono" style={{ fontSize: 9, color: 'var(--ink-mute)', textAlign: 'center' }}>{m.slice(0, 1)}</div>)}
         {[0, 1].map(half => (
           <div key={half} style={{ display: 'contents' }}>
-            <div className="mono" style={{ fontSize: 9, color: 'var(--ink-mute)' }}>{half === 0 ? 'H1' : 'H2'}</div>
+            <div className="mono" style={{ fontSize: 9, color: 'var(--ink-mute)' }}>{half === 0 ? 'ต้น' : 'ปลาย'}</div>
             {MONTHS.map((m, mi) => {
               const v = grid[half][mi];
               const t = v / max;
-              return <div key={m + half} title={`${m} · ${half === 0 ? 'H1' : 'H2'} · ${v} hit${v === 1 ? '' : 's'}`} style={{ height: 18, borderRadius: 3, background: rampColor(t, 'warm') }} />;
+              return <div key={m + half} title={`${m} · ${half === 0 ? 'ต้น' : 'ปลาย'} · ${v} ครั้ง`} style={{ height: 18, borderRadius: 3, background: rampColor(t, 'warm') }} />;
             })}
           </div>
         ))}

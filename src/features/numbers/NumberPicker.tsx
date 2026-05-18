@@ -13,7 +13,7 @@ export function NumberPicker({ selected, onSelect, back2Freq, back2Max, pinned }
   return (
     <div>
       <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 8 }}>
-        Pick a number
+        เลือกตัวเลข
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10,1fr)', gap: 3 }}>
         {Array.from({ length: 100 }, (_, n) => {

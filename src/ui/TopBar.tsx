@@ -3,12 +3,12 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { TabId } from '@/domain/types';
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'forecast', label: 'Forecast' },
-  { id: 'numbers',  label: 'Numbers'  },
-  { id: 'patterns', label: 'Patterns' },
-  { id: 'compare',  label: 'Compare'  },
-  { id: 'archive',  label: 'Archive'  },
+  { id: 'overview', label: 'ภาพรวม' },
+  { id: 'forecast', label: 'พยากรณ์' },
+  { id: 'numbers',  label: 'ตัวเลข'  },
+  { id: 'patterns', label: 'รูปแบบ' },
+  { id: 'compare',  label: 'เปรียบเทียบ'  },
+  { id: 'archive',  label: 'คลังข้อมูล'  },
 ];
 
 interface TopBarProps {
@@ -47,8 +47,8 @@ export function TopBar({ tab, setTab, todayDate }: TopBarProps) {
           display: 'grid', placeItems: 'center', color: '#1a140a', fontWeight: 700, fontSize: 13, letterSpacing: '0.02em',
         }}>STA</div>
         <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-          <span style={{ fontWeight: 600, fontSize: 15, letterSpacing: '-0.01em' }}>Lottery Stat</span>
-          <span className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>thailand · 2-digit grid</span>
+          <span style={{ fontWeight: 600, fontSize: 15, letterSpacing: '-0.01em' }}>สถิติสลากกินแบ่ง</span>
+          <span className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>ไทย · ตารางเลข 2 หลัก</span>
         </div>
         <nav style={{ display: 'flex', gap: 4, marginLeft: 24 }}>
           {TABS.map(t => (

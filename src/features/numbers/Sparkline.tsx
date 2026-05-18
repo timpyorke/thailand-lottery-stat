@@ -7,7 +7,7 @@ export function Sparkline({ data, labels }: SparklineProps) {
   const w = 440, h = 80, pad = 8;
   const max = Math.max(...data, 1);
   if (data.length < 2) {
-    return <div className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>insufficient data</div>;
+    return <div className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>ข้อมูลไม่เพียงพอ</div>;
   }
   const stepX = (w - pad * 2) / (data.length - 1);
   const pts = data.map((v, i) => [pad + i * stepX, h - pad - (v / max) * (h - pad * 2)] as [number, number]);
@@ -25,7 +25,7 @@ export function Sparkline({ data, labels }: SparklineProps) {
       <path d={path} fill="none" stroke="oklch(0.84 0.14 85)" strokeWidth="1.5" />
       {pts.map((p, i) => (
         <circle key={i} cx={p[0]} cy={p[1]} r="1.8" fill="oklch(0.84 0.14 85)">
-          {labels && <title>{`${labels[i]} · ${data[i]} hit${data[i] === 1 ? '' : 's'}`}</title>}
+          {labels && <title>{`${labels[i]} · ${data[i]} ครั้ง`}</title>}
         </circle>
       ))}
     </svg>

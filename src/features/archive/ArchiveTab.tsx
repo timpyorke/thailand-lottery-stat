@@ -40,21 +40,21 @@ export function ArchiveTab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }} data-screen-label="Archive">
       <PageHeader
-        eyebrow="Archive / Draw history"
-        title="Every draw, searchable"
-        sub="Search by any of the prize numbers or by date. Use year chips to scope quickly."
+        eyebrow="คลังข้อมูล / ประวัติงวด"
+        title="ทุกงวด ค้นหาได้"
+        sub="ค้นหาด้วยเลขรางวัลหรือวันที่ ใช้ปุ่มปีเพื่อกรองเร็ว"
         controls={<>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', border: '1px solid var(--line-2)', borderRadius: 7, background: 'var(--bg-2)' }}>
             <span className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>⌕</span>
-            <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} placeholder="search number or date..." className="mono"
+            <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} placeholder="ค้นหาเลขหรือวันที่..." className="mono"
               style={{ background: 'none', border: 0, outline: 'none', color: 'var(--ink)', fontSize: 12, minWidth: 220 }} />
           </div>
-          <Btn variant="primary" onClick={() => downloadText(drawsToCsv(filtered), `lottery-archive-${year === 'All' ? 'all' : year}.csv`)}>Export CSV ▢</Btn>
+          <Btn variant="primary" onClick={() => downloadText(drawsToCsv(filtered), `lottery-archive-${year === 'All' ? 'all' : year}.csv`)}>ส่งออก CSV ▢</Btn>
         </>}
       />
       <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: 18, alignItems: 'stretch' }}>
-        <Card style={{ flex: 1 }} label="Year filter">
-          <SectionLabel tag="Filter" title="Year" accent="var(--gold)" />
+        <Card style={{ flex: 1 }} label="กรองตามปี">
+          <SectionLabel tag="กรอง" title="ปี" accent="var(--gold)" />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <button onClick={() => { setYear('All'); setPage(0); }} className="mono" style={{
               textAlign: 'left', padding: '8px 10px', borderRadius: 6,
@@ -63,7 +63,7 @@ export function ArchiveTab() {
               color: year === 'All' ? 'var(--gold)' : 'var(--ink-dim)',
               fontSize: 12, display: 'flex', justifyContent: 'space-between',
             }}>
-              <span>All years</span>
+              <span>ทุกปี</span>
               <span style={{ color: 'var(--ink-mute)' }}>{draws.length}</span>
             </button>
             {yearStats.map(([y, c]) => (
@@ -83,13 +83,13 @@ export function ArchiveTab() {
         <Card style={{ flex: 1 }} label="Draws table">
           <SectionLabel
             tag="Table"
-            title={`${filtered.length.toLocaleString()} draws`}
-            sub={query ? `filter: "${query}"` : 'sorted by date · most recent first'}
+            title={`${filtered.length.toLocaleString()} งวด`}
+            sub={query ? `กรอง: "${query}"` : 'เรียงตามวันที่ · ล่าสุดก่อน'}
             accent="var(--gold)"
             right={<div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              <Btn onClick={() => setPage(Math.max(0, page - 1))}>← prev</Btn>
+              <Btn onClick={() => setPage(Math.max(0, page - 1))}>← ก่อนหน้า</Btn>
               <span className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)', minWidth: 60, textAlign: 'center' }}>{page + 1} / {Math.max(1, pageCount)}</span>
-              <Btn onClick={() => setPage(Math.min(pageCount - 1, page + 1))}>next →</Btn>
+              <Btn onClick={() => setPage(Math.min(pageCount - 1, page + 1))}>ถัดไป →</Btn>
             </div>}
           />
           <div style={{ border: '1px solid var(--line-2)', borderRadius: 8, overflow: 'hidden' }}>
@@ -98,12 +98,12 @@ export function ArchiveTab() {
               padding: '10px 14px', background: 'var(--panel-2)',
               fontSize: 10, color: 'var(--ink-mute)', letterSpacing: '0.08em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono',
             }}>
-              <div>Date</div>
-              <div>First prize · 6 digit</div>
-              <div>3-digit front</div>
-              <div>3-digit back</div>
-              <div>2-digit back</div>
-              <div style={{ textAlign: 'right' }}>Actions</div>
+              <div>วันที่</div>
+              <div>รางวัลที่ 1 · 6 หลัก</div>
+              <div>หน้า 3 ตัว</div>
+              <div>หลัง 3 ตัว</div>
+              <div>เลขท้าย 2 หลัก</div>
+              <div style={{ textAlign: 'right' }}>การดำเนินการ</div>
             </div>
             {pageRows.map((d, i) => (
               <div key={i} style={{
@@ -140,7 +140,7 @@ export function ArchiveTab() {
               </div>
             ))}
             {pageRows.length === 0 && (
-              <div style={{ padding: 30, textAlign: 'center', color: 'var(--ink-mute)', fontSize: 13, borderTop: '1px solid var(--line)' }}>No draws match this filter.</div>
+              <div style={{ padding: 30, textAlign: 'center', color: 'var(--ink-mute)', fontSize: 13, borderTop: '1px solid var(--line)' }}>ไม่พบงวดที่ตรงกับตัวกรอง</div>
             )}
           </div>
         </Card>

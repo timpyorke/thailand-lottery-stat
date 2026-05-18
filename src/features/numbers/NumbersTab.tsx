@@ -40,28 +40,28 @@ export function NumbersTab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }} data-screen-label="Numbers">
       <PageHeader
-        eyebrow="Numbers / Single-number profile"
-        title={<span>Profile of <span className="mono" style={{ color: 'var(--gold)' }}>{fmt2(selected)}</span></span>}
-        sub="Click any cell on the left to inspect its full draw history, seasonality and co-occurrence."
+        eyebrow="ตัวเลข / โปรไฟล์เลขเดี่ยว"
+        title={<span>โปรไฟล์เลข <span className="mono" style={{ color: 'var(--gold)' }}>{fmt2(selected)}</span></span>}
+        sub="คลิกที่ช่องใดก็ได้เพื่อดูประวัติงวด ฤดูกาล และการออกร่วม"
         controls={<>
           <YearFilter value={period} onChange={setPeriod} />
           <Btn variant={selPinned ? 'base' : 'primary'} onClick={() => toggle(selected)}>
-            {selPinned ? 'Unpin ⚲' : 'Pin number ⚲'}
+            {selPinned ? 'เลิกปักหมุด ⚲' : 'ปักหมุดเลข ⚲'}
           </Btn>
         </>}
       />
       <div style={{ display: 'grid', gridTemplateColumns: '380px 1fr', gap: 18, alignItems: 'stretch' }}>
         <Card style={{ flex: 1 }} label="Number picker">
-          <SectionLabel tag="Picker" title="Heat picker" sub="Brighter = more all-time hits. ★ = pinned." accent="var(--gold)" />
+          <SectionLabel tag="ตัวเลือก" title="ตัวเลือกความร้อน" sub="สว่างกว่า = ออกบ่อยกว่าตลอดกาล ★ = ปักหมุด" accent="var(--gold)" />
           <NumberPicker selected={selected} onSelect={setSelected} back2Freq={back2Freq} back2Max={back2Max} pinned={pinned} />
           <div style={{ marginTop: 10 }}>
             <Legend kind="warm" minLabel="0" maxLabel={`${back2Max}`} />
           </div>
         </Card>
         <Card style={{ flex: 1 }} label="Number detail">
-          <SectionLabel tag={`Detail · ${fmt2(selected)} · ${period}`} title={period === 'All-time' ? 'All-time profile' : `${period} profile`} accent="var(--gold)"
+          <SectionLabel tag={`รายละเอียด · ${fmt2(selected)} · ${period}`} title={period === 'All-time' ? 'โปรไฟล์ตลอดกาล' : `โปรไฟล์ ${period}`} accent="var(--gold)"
             right={<div style={{ display: 'flex', gap: 6 }}>
-              <Btn onClick={prev}>← prev</Btn><Btn onClick={next}>next →</Btn>
+              <Btn onClick={prev}>← ก่อนหน้า</Btn><Btn onClick={next}>ถัดไป →</Btn>
             </div>} />
           <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
             <div style={{
@@ -73,15 +73,15 @@ export function NumbersTab() {
               <span className="mono" style={{ fontSize: 78, fontWeight: 600, letterSpacing: '-0.04em', color: '#1a140a' }}>{fmt2(selected)}</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 10, flex: 1 }}>
-              <Kpi label="Total hits" value={hits} sub={`${pct.toFixed(2)}% of draws`} mono />
-              <Kpi label="vs expected" value={`${dev >= 0 ? '+' : ''}${dev.toFixed(1)}`} sub={`E = ${expected.toFixed(2)}`} trend={expected > 0 ? dev / expected * 100 : 0} mono />
-              <Kpi label="Last seen" value={lastDate.split(' ').slice(0, 2).join(' ')} sub={profile.lastSeenIdx >= 0 ? `${profile.lastSeenIdx} draw${profile.lastSeenIdx === 1 ? '' : 's'} ago` : 'never recorded'} mono />
-              <Kpi label="Longest gap" value={profile.longestGap} sub="draws between hits" mono />
+              <Kpi label="ออกทั้งหมด" value={hits} sub={`${pct.toFixed(2)}% ของงวด`} mono />
+              <Kpi label="เทียบกับที่คาด" value={`${dev >= 0 ? '+' : ''}${dev.toFixed(1)}`} sub={`E = ${expected.toFixed(2)}`} trend={expected > 0 ? dev / expected * 100 : 0} mono />
+              <Kpi label="ออกล่าสุด" value={lastDate.split(' ').slice(0, 2).join(' ')} sub={profile.lastSeenIdx >= 0 ? `${profile.lastSeenIdx} งวดที่แล้ว` : 'ไม่เคยบันทึก'} mono />
+              <Kpi label="ช่วงห่างยาวสุด" value={profile.longestGap} sub="งวดระหว่างการออก" mono />
             </div>
           </div>
           <div style={{ marginTop: 6 }}>
             <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 6 }}>
-              Hits per year · {yearSpan}
+              ออกต่อปี · {yearSpan}
             </div>
             <Sparkline data={profile.hitsPerYear} labels={profile.yearLabels} />
           </div>
@@ -89,27 +89,27 @@ export function NumbersTab() {
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 18, alignItems: 'stretch' }}>
         <Card style={{ flex: 1 }} label="Number timeline">
-          <SectionLabel tag="Timeline" title="Recent draws" accent="var(--gold)" />
+          <SectionLabel tag="ไทม์ไลน์" title="งวดล่าสุด" accent="var(--gold)" />
           <Timeline n={selected} draws={filtered} />
           <div style={{ marginTop: 14 }}><MonthCalendarHeat n={selected} draws={filtered} /></div>
         </Card>
         <Card style={{ flex: 1 }} label="Co-occurrence">
-          <SectionLabel tag="Co-occurrence" title="Neighbour draws" sub="2-digit values that landed on the draw immediately before or after a hit." accent="var(--gold)" />
+          <SectionLabel tag="การออกร่วม" title="งวดข้างเคียง" sub="เลข 2 หลักที่ออกก่อนหรือหลังการออกทันที" accent="var(--gold)" />
           <div>
             {profile.cooccurrence.length === 0
-              ? <div className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>no neighbours — number never hit</div>
+              ? <div className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>ไม่มีข้างเคียง — ไม่เคยออกเลขนี้</div>
               : profile.cooccurrence.map((it, i) => <RankItem key={it.n} rank={i + 1} n={it.n} c={it.c} max={coMax} kind="warm" suffix="×" />)
             }
           </div>
           <div style={{ marginTop: 8 }}>
-            <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 6 }}>Tags</div>
+            <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 6 }}>แท็ก</div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              <Pill>tens digit · {Math.floor(selected / 10)}</Pill>
-              <Pill>units digit · {selected % 10}</Pill>
-              <Pill>{selected % 2 === 0 ? 'even' : 'odd'}</Pill>
-              <Pill>digit-sum · {Math.floor(selected / 10) + selected % 10}</Pill>
-              <Pill>{Math.floor(selected / 10) === selected % 10 ? 'twin' : 'non-twin'}</Pill>
-              {selPinned && <Pill>pinned ★</Pill>}
+              <Pill>หลักสิบ · {Math.floor(selected / 10)}</Pill>
+              <Pill>หลักหน่วย · {selected % 10}</Pill>
+              <Pill>{selected % 2 === 0 ? 'คู่' : 'คี่'}</Pill>
+              <Pill>ผลรวม · {Math.floor(selected / 10) + selected % 10}</Pill>
+              <Pill>{Math.floor(selected / 10) === selected % 10 ? 'แฝด' : 'ไม่แฝด'}</Pill>
+              {selPinned && <Pill>ปักหมุด ★</Pill>}
             </div>
           </div>
         </Card>

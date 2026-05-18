@@ -17,10 +17,10 @@ export function BootSplash() {
       }}>
         <div className="spinner" />
         <div className="mono" style={{ fontSize: 11, letterSpacing: '0.14em', color: 'var(--ink-mute)', textTransform: 'uppercase' }}>
-          Loading draws…
+          กำลังโหลดข้อมูล…
         </div>
         <div className="mono" style={{ fontSize: 10, color: 'var(--ink-mute)' }}>
-          Seeding local database
+          กำลังบันทึกฐานข้อมูล
         </div>
       </div>
       <style>{`

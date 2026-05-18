@@ -27,7 +27,8 @@
       "Bash(git rm *)",
       "Bash(awk 'NR==52' /home/timp/projects/thailand-lottery-stat/src/features/archive/ArchiveTab.tsx)",
       "Bash(xxd)",
-      "Bash(xargs basename -a)"
+      "Bash(xargs basename -a)",
+      "Bash(docker compose *)"
     ]
   }
 }

@@ -121,47 +121,47 @@ export function PatternsTab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }} data-screen-label="Patterns">
       <PageHeader
-        eyebrow="Patterns / Distributional"
-        title="Structure beneath the draws"
-        sub="Slice the same 2-digit back history by digit-sum, parity, twins and consecutive runs to surface non-obvious tilts."
+        eyebrow="รูปแบบ / การกระจาย"
+        title="โครงสร้างใต้งวด"
+        sub="แบ่งประวัติเลขท้าย 2 หลักตามผลรวม ความคู่คี่ คู่แฝด และลำดับต่อเนื่องเพื่อค้นหาแนวโน้มที่ซ่อนอยู่"
         controls={<>
           <YearFilter value={period} onChange={setPeriod} />
-          <Btn variant="primary" onClick={() => setChiOpen(o => !o)}>{chiOpen ? 'Hide χ² test' : 'Run χ² test'}</Btn>
+          <Btn variant="primary" onClick={() => setChiOpen(o => !o)}>{chiOpen ? 'ซ่อนการทดสอบ χ²' : 'ทดสอบ χ²'}</Btn>
         </>}
       />
       <div style={{ display: 'flex', gap: 10 }}>
-        <Kpi label="Twin draws" value={s.twins} sub={`${pct(s.twins, total).toFixed(1)}% of draws`} trend={s.trends.twins} mono />
-        <Kpi label="Consecutive digits" value={s.consec} sub={`${pct(s.consec, total).toFixed(1)}% — adjacent`} trend={s.trends.consec} mono />
-        <Kpi label="All-even" value={s.parity.EE} sub={`${pct(s.parity.EE, total).toFixed(1)}%`} trend={s.trends.ee} mono />
-        <Kpi label="All-odd" value={s.parity.OO} sub={`${pct(s.parity.OO, total).toFixed(1)}%`} trend={s.trends.oo} mono />
+        <Kpi label="งวดคู่แฝด" value={s.twins} sub={`${pct(s.twins, total).toFixed(1)}% ของงวด`} trend={s.trends.twins} mono />
+        <Kpi label="เลขต่อเนื่อง" value={s.consec} sub={`${pct(s.consec, total).toFixed(1)}% — ติดกัน`} trend={s.trends.consec} mono />
+        <Kpi label="คู่ทั้งหมด" value={s.parity.EE} sub={`${pct(s.parity.EE, total).toFixed(1)}%`} trend={s.trends.ee} mono />
+        <Kpi label="คี่ทั้งหมด" value={s.parity.OO} sub={`${pct(s.parity.OO, total).toFixed(1)}%`} trend={s.trends.oo} mono />
       </div>
       {chiOpen && chi && (
-        <Card label="Chi-square test">
-          <SectionLabel tag="χ² goodness-of-fit" title="Back-2 vs uniform" sub={`Observed back-2 frequencies tested against a flat ${(total / 100).toFixed(2)}-per-cell expected, over ${total.toLocaleString()} draws (${period}).`} accent="var(--cool)" />
+        <Card label="การทดสอบไคสแควร์">
+          <SectionLabel tag="χ² ความพอดี" title="เลขท้าย 2 หลัก vs สม่ำเสมอ" sub={`ทดสอบความถี่เลขท้าย 2 หลักที่สังเกตได้กับค่าคาด ${(total / 100).toFixed(2)} ต่อช่อง จาก ${total.toLocaleString()} งวด (${period})`} accent="var(--cool)" />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14 }}>
             <Stat label="χ²" value={chi.chi2.toFixed(2)} />
             <Stat label="df" value={String(chi.df)} />
-            <Stat label="p-value" value={chi.pValue < 0.001 ? '< 0.001' : chi.pValue.toFixed(3)} />
-            <Stat label="Verdict" value={chi.verdict} small />
+            <Stat label="ค่า p" value={chi.pValue < 0.001 ? '< 0.001' : chi.pValue.toFixed(3)} />
+            <Stat label="สรุป" value={chi.verdict} small />
           </div>
         </Card>
       )}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, alignItems: 'stretch' }}>
-        <Card style={{ flex: 1 }} label="Digit sum">
-          <SectionLabel tag="Distribution" title="Sum of digits" sub="Triangular distribution peaks at 9. Compare observed vs theoretical." accent="var(--gold)" />
+        <Card style={{ flex: 1 }} label="ผลรวมหลัก">
+          <SectionLabel tag="การกระจาย" title="ผลรวมของหลัก" sub="การกระจายสามเหลี่ยมสูงสุดที่ 9 เปรียบเทียบที่สังเกตกับทฤษฎี" accent="var(--gold)" />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {s.sumDist.map((v, i) => (
               <Bar key={i} label={i} value={v} max={s.sumMax} color={rampColor(0.4 + v / s.sumMax * 0.6, 'warm')} />
             ))}
           </div>
         </Card>
-        <Card style={{ flex: 1 }} label="Parity matrix">
-          <SectionLabel tag="Parity" title="Tens × Units parity" sub="Even/Odd split for the two positions." accent="var(--cool)" />
+        <Card style={{ flex: 1 }} label="ตารางความคู่คี่">
+          <SectionLabel tag="ความคู่คี่" title="หลักสิบ × หลักหน่วย คู่/คี่" sub="การแบ่งคู่/คี่สำหรับสองตำแหน่ง" accent="var(--cool)" />
           <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 1fr', gap: 0, border: '1px solid var(--line-2)', borderRadius: 8, overflow: 'hidden' }}>
             <div style={{ background: 'var(--panel-2)', padding: '10px 12px', fontSize: 11, color: 'var(--ink-mute)' }}></div>
-            <div style={{ background: 'var(--panel-2)', padding: '10px 12px', fontSize: 11, color: 'var(--ink-mute)', textAlign: 'center' }}>Units · Even</div>
-            <div style={{ background: 'var(--panel-2)', padding: '10px 12px', fontSize: 11, color: 'var(--ink-mute)', textAlign: 'center' }}>Units · Odd</div>
-            {([['Tens · Even', 'EE', 'EO'], ['Tens · Odd', 'OE', 'OO']] as const).map(([lbl, a, b]) => (
+            <div style={{ background: 'var(--panel-2)', padding: '10px 12px', fontSize: 11, color: 'var(--ink-mute)', textAlign: 'center' }}>หลักหน่วย · คู่</div>
+            <div style={{ background: 'var(--panel-2)', padding: '10px 12px', fontSize: 11, color: 'var(--ink-mute)', textAlign: 'center' }}>หลักหน่วย · คี่</div>
+            {([['หลักสิบ · คู่', 'EE', 'EO'], ['หลักสิบ · คี่', 'OE', 'OO']] as const).map(([lbl, a, b]) => (
               <div key={lbl} style={{ display: 'contents' }}>
                 <div style={{ background: 'var(--panel-2)', padding: '22px 12px', fontSize: 11, color: 'var(--ink-mute)' }}>{lbl}</div>
                 {[a, b].map(k => {
@@ -179,32 +179,32 @@ export function PatternsTab() {
           </div>
           <div style={{ marginTop: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
             <div>
-              <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 6 }}>Ascending pairs (t&lt;u, |Δ|=1)</div>
+              <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 6 }}>คู่เพิ่มขึ้น (t&lt;u, |Δ|=1)</div>
               <div className="mono" style={{ fontSize: 24, fontWeight: 600 }}>{s.ascending}</div>
             </div>
             <div>
-              <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 6 }}>Descending pairs (t&gt;u, |Δ|=1)</div>
+              <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 6 }}>คู่ลดลง (t&gt;u, |Δ|=1)</div>
               <div className="mono" style={{ fontSize: 24, fontWeight: 600 }}>{s.descending}</div>
             </div>
           </div>
         </Card>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, alignItems: 'stretch' }}>
-        <Card style={{ flex: 1 }} label="Tens vs units">
-          <SectionLabel tag="Marginals" title="Tens vs units position" sub="Per-position digit frequency. Should be ~uniform over time." accent="var(--gold)" />
+        <Card style={{ flex: 1 }} label="หลักสิบ vs หลักหน่วย">
+          <SectionLabel tag="ค่าขอบ" title="ตำแหน่งหลักสิบ vs หลักหน่วย" sub="ความถี่หลักต่อตำแหน่ง ควรสม่ำเสมอตามเวลา" accent="var(--gold)" />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
             <div>
-              <div className="mono" style={{ fontSize: 10, color: 'var(--ink-mute)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>Tens</div>
+              <div className="mono" style={{ fontSize: 10, color: 'var(--ink-mute)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>หลักสิบ</div>
               {s.tensFreq.map((v, i) => <Bar key={i} label={i} value={v} max={s.tensMax} color={rampColor(0.5, 'warm')} />)}
             </div>
             <div>
-              <div className="mono" style={{ fontSize: 10, color: 'var(--ink-mute)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>Units</div>
+              <div className="mono" style={{ fontSize: 10, color: 'var(--ink-mute)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>หลักหน่วย</div>
               {s.unitsFreq.map((v, i) => <Bar key={i} label={i} value={v} max={s.unitsMax} color={rampColor(0.5, 'cool')} />)}
             </div>
           </div>
         </Card>
-        <Card style={{ flex: 1 }} label="Joint heatmap">
-          <SectionLabel tag="Joint" title="Tens × units heatmap" sub="Same data as the overview matrix, sorted by the row/column you'd expect statistically." accent="var(--cool)" />
+        <Card style={{ flex: 1 }} label="ตารางความร้อนรวม">
+          <SectionLabel tag="รวม" title="ตารางความร้อน หลักสิบ × หลักหน่วย" sub="ข้อมูลเดียวกับตารางภาพรวม เรียงลำดับตามแถว/คอลัมน์ที่คาดทางสถิติ" accent="var(--cool)" />
           <div style={{ display: 'flex', gap: 14 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3, paddingTop: 18 }}>
               {Array.from({ length: 10 }, (_, i) => (

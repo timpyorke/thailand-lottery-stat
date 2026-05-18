@@ -8,7 +8,7 @@ export function Timeline({ n, draws }: { n: number; draws: Draw[] }) {
   return (
     <div>
       <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 8 }}>
-        Last {RECENT_DRAW_COUNT} draws · hits
+        {RECENT_DRAW_COUNT} งวดล่าสุด · ครั้งที่ออก
       </div>
       <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
         {slice.map((d, i) => {

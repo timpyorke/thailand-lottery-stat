@@ -53,23 +53,23 @@ export function MatrixCard({ kind, title, tag, sub, freq, max, total, accent, hi
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1 }}>
               <div style={{ fontSize: 11, color: 'var(--ink-mute)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-                {hovered == null && highlight ? 'Latest draw · 2-digit back' : 'Number detail'}
+                {hovered == null && highlight ? 'งวดล่าสุด · เลขท้าย 2 หลัก' : 'รายละเอียดเลข'}
               </div>
               <div className="mono" style={{ fontSize: 14, color: 'var(--ink)' }}>
                 {detail.n != null && detail.c != null
-                  ? `${detail.c} hit${detail.c === 1 ? '' : 's'} · ${(detail.c / total * 100).toFixed(2)}% of draws`
-                  : 'hover any cell'}
+                  ? `${detail.c} ครั้ง · ${(detail.c / total * 100).toFixed(2)}% ของงวด`
+                  : 'วางเมาส์ที่ช่อง'}
               </div>
               <div className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>
                 {detail.n != null && detail.c != null
                   ? `expected ≈ ${expected.toFixed(2)} · Δ ${(detail.c - expected >= 0 ? '+' : '')}${(detail.c - expected).toFixed(2)}`
-                  : `total draws sampled: ${total}`}
+                  : `งวดทั้งหมด: ${total}`}
               </div>
             </div>
           </div>
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase' }}>Top hits</span>
+              <span className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase' }}>ออกบ่อยสุด</span>
               <Legend kind={kind} minLabel="0" maxLabel={`${max}`} />
             </div>
             <div>
@@ -78,7 +78,7 @@ export function MatrixCard({ kind, title, tag, sub, freq, max, total, accent, hi
           </div>
           {cold && (
             <div>
-              <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 6 }}>Cold tail</div>
+              <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 6 }}>ออกน้อยสุด</div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {cold.map(it => <Pill key={it.n} dashed>{fmt2(it.n)} · {it.c}</Pill>)}
               </div>

@@ -1,6 +1,13 @@
 export const PERIOD_OPTIONS = ['All-time', 'Last 24 mo', 'Last 12 mo', 'Last 6 mo'] as const;
 export type PeriodOption = typeof PERIOD_OPTIONS[number];
 
+const PERIOD_TH: Record<PeriodOption, string> = {
+  'All-time': 'ตลอดกาล',
+  'Last 24 mo': '24 เดือนล่าสุด',
+  'Last 12 mo': '12 เดือนล่าสุด',
+  'Last 6 mo': '6 เดือนล่าสุด',
+};
+
 interface PeriodPickerProps {
   label: string;
   value: PeriodOption;
@@ -19,7 +26,7 @@ export function PeriodPicker({ label, value, onChange, accent }: PeriodPickerPro
             border: value === o ? `1px solid ${accent}` : '1px solid var(--line-2)',
             color: value === o ? accent : 'var(--ink-dim)',
             background: value === o ? 'rgba(217,170,90,0.06)' : 'transparent',
-          }}>{o}</button>
+          }}>{PERIOD_TH[o]}</button>
         ))}
       </div>
     </div>

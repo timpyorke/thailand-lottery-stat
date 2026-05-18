@@ -1,5 +1,12 @@
 import { PRESETS, type Preset } from '@/stats/forecast';
 
+const PRESET_TH: Record<Preset, string> = {
+  Balanced: 'สมดุล',
+  Hot: 'ร้อนแรง',
+  Due: 'ค้างนาน',
+  Calendar: 'ปฏิทิน',
+};
+
 interface PresetPickerProps {
   value: Preset;
   onChange: (v: Preset) => void;
@@ -14,7 +21,7 @@ export function PresetPicker({ value, onChange }: PresetPickerProps) {
           border: value === o ? '1px solid var(--gold)' : '1px solid var(--line-2)',
           color: value === o ? 'var(--gold)' : 'var(--ink-dim)',
           background: value === o ? 'rgba(217,170,90,0.06)' : 'transparent',
-        }}>{o}</button>
+        }}>{PRESET_TH[o]}</button>
       ))}
     </div>
   );

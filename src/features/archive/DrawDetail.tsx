@@ -30,7 +30,7 @@ export function DrawDetail({ draw, onClose }: DrawDetailProps) {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase' }}>Draw detail</span>
+            <span className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase' }}>รายละเอียดงวด</span>
             <span style={{ fontSize: 18, fontWeight: 600 }}>{draw.date}</span>
             <span className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>{monthLabel(draw.m)} {draw.d}, {draw.y}</span>
           </div>
@@ -41,7 +41,7 @@ export function DrawDetail({ draw, onClose }: DrawDetailProps) {
         </div>
 
         <div style={{ marginBottom: 18 }}>
-          <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 8 }}>First prize · 6-digit</div>
+          <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase', marginBottom: 8 }}>รางวัลที่ 1 · 6 หลัก</div>
           {draw.first ? (
             <div style={{ display: 'flex', gap: 6 }}>
               {draw.first.split('').map((ch, i) => (
@@ -53,14 +53,14 @@ export function DrawDetail({ draw, onClose }: DrawDetailProps) {
               ))}
             </div>
           ) : (
-            <div className="mono" style={{ fontSize: 12, color: 'var(--ink-mute)' }}>not recorded for this era</div>
+            <div className="mono" style={{ fontSize: 12, color: 'var(--ink-mute)' }}>ไม่มีบันทึกในช่วงนี้</div>
           )}
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14, marginBottom: 14 }}>
-          <Detail label="3-digit front" values={draw.f3} accent="var(--cool)" />
-          <Detail label="3-digit back" values={draw.b3} accent="var(--cool)" />
-          <Detail label="2-digit back" values={[draw.back2]} accent="var(--gold)" />
+          <Detail label="หน้า 3 ตัว" values={draw.f3} accent="var(--cool)" />
+          <Detail label="หลัง 3 ตัว" values={draw.b3} accent="var(--cool)" />
+          <Detail label="เลขท้าย 2 หลัก" values={[draw.back2]} accent="var(--gold)" />
         </div>
       </div>
     </div>

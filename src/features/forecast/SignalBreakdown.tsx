@@ -6,11 +6,11 @@ interface SignalBreakdownProps {
 }
 
 const SEGMENTS: { key: keyof Weights; color: string; label: string }[] = [
-  { key: 'F', color: 'oklch(0.74 0.14 70)',  label: 'Freq' },
-  { key: 'M', color: 'oklch(0.70 0.13 35)',  label: 'Momentum' },
-  { key: 'G', color: 'oklch(0.68 0.13 320)', label: 'Gap' },
-  { key: 'C', color: 'oklch(0.68 0.10 220)', label: 'Calendar' },
-  { key: 'X', color: 'oklch(0.72 0.13 150)', label: 'Co-occ' },
+  { key: 'F', color: 'oklch(0.74 0.14 70)',  label: 'ความถี่' },
+  { key: 'M', color: 'oklch(0.70 0.13 35)',  label: 'โมเมนตัม' },
+  { key: 'G', color: 'oklch(0.68 0.13 320)', label: 'ช่องว่าง' },
+  { key: 'C', color: 'oklch(0.68 0.10 220)', label: 'ปฏิทิน' },
+  { key: 'X', color: 'oklch(0.72 0.13 150)', label: 'ออกร่วม' },
 ];
 
 export function SignalBreakdown({ parts, total }: SignalBreakdownProps) {

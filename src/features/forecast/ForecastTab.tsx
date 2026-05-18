@@ -42,27 +42,27 @@ export function ForecastTab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }} data-screen-label="Forecast">
       <PageHeader
-        eyebrow="Forecast / Signal composite"
-        title="Next-draw candidates"
-        sub="Ranks 00–99 by a weighted blend of frequency, momentum, gap pressure, calendar affinity and co-occurrence with the latest hit. Backward-looking signals — the lottery itself is random."
+        eyebrow="พยากรณ์ / สัญญาณรวม"
+        title="ตัวเลขที่น่าติดตามงวดหน้า"
+        sub="จัดอันดับ 00–99 ด้วยค่าถ่วงน้ำหนักจากความถี่ โมเมนตัม ความกดดันช่องว่าง ความสัมพันธ์ปฏิทิน และการออกร่วมกับงวดล่าสุด — สัญญาณย้อนหลังเท่านั้น การจับรางวัลเป็นเรื่องสุ่ม"
         controls={<PresetPicker value={preset} onChange={setPreset} />}
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
         <NextDrawCard latestBack2={latest?.back2 ?? null} />
         <div style={{ display: 'flex', gap: 10 }}>
-          <Kpi label="Top pick" value={topPick ? fmt2(topPick.n) : '—'} sub={topPick ? `score ${topPick.score.toFixed(3)}` : ''} mono />
-          <Kpi label="Preset" value={preset} sub="weighted blend" mono />
-          <Kpi label="Calendar matches" value={calendarRows?.length ?? 0} sub={`on ${fmt2(targetD)} ${target.toLocaleString('en', { month: 'short' })} across history`} mono />
+          <Kpi label="ตัวเลขเด่น" value={topPick ? fmt2(topPick.n) : '—'} sub={topPick ? `คะแนน ${topPick.score.toFixed(3)}` : ''} mono />
+          <Kpi label="รูปแบบ" value={preset} sub="ค่าถ่วงน้ำหนัก" mono />
+          <Kpi label="ตรงกับปฏิทิน" value={calendarRows?.length ?? 0} sub={`วันที่ ${fmt2(targetD)} ${target.toLocaleString('th', { month: 'short' })} ตลอดประวัติ`} mono />
         </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 18, alignItems: 'stretch' }}>
-        <Card label="Forecast matrix">
+        <Card label="ตารางพยากรณ์">
           <SectionLabel
-            tag={`Composite · ${preset}`}
-            title="00–99 score heat"
-            sub="Brighter = stronger signal blend. Latest draw highlighted."
+            tag={`รวม · ${preset}`}
+            title="ความร้อนคะแนน 00–99"
+            sub="สว่างกว่า = สัญญาณรวมแข็งแกร่งกว่า เน้นงวดล่าสุด"
             accent="var(--gold)"
           />
           <DotMatrix
@@ -76,14 +76,14 @@ export function ForecastTab() {
             gap={3}
           />
           <div style={{ marginTop: 10 }}>
-            <Legend kind="warm" minLabel="low" maxLabel="high" />
+            <Legend kind="warm" minLabel="ต่ำ" maxLabel="สูง" />
           </div>
         </Card>
-        <Card style={{ flex: 1 }} label="Top candidates">
+        <Card style={{ flex: 1 }} label="ตัวเลขเด่น">
           <SectionLabel
-            tag={`Top ${forecast.top.length}`}
-            title="Highest composite scores"
-            sub="Coloured bars decompose the score into its weighted signal contributions."
+            tag={`อันดับ ${forecast.top.length}`}
+            title="คะแนนรวมสูงสุด"
+            sub="แถบสีแสดงการแยกคะแนนตามน้ำหนักสัญญาณ"
             accent="var(--gold)"
             right={<SignalLegend />}
           />
@@ -102,7 +102,7 @@ export function ForecastTab() {
               </div>
             ))}
             {forecast.top.length === 0 && (
-              <div className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>no draws available yet</div>
+              <div className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>ยังไม่มีข้อมูลงวด</div>
             )}
           </div>
         </Card>
@@ -110,9 +110,9 @@ export function ForecastTab() {
 
       <Card>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-          <Pill dashed>heuristic</Pill>
+          <Pill dashed>การประมาณค่า</Pill>
           <div style={{ fontSize: 12, color: 'var(--ink-dim)', fontStyle: 'italic', maxWidth: 980 }}>
-            Past draws don't influence future ones — every draw is independent. This view ranks historical signal strength so you can see *which* patterns are loudest under each preset, nothing more.
+            งวดที่ผ่านมาไม่มีผลต่องวดถัดไป — ทุกงวดเป็นอิสระ มุมมองนี้เพียงจัดอันดับความแข็งแกร่งของสัญญาณในอดีตเพื่อแสดงว่ารูปแบบใดดังที่สุดในแต่ละรูปแบบที่เลือก เท่านั้น
           </div>
         </div>
       </Card>

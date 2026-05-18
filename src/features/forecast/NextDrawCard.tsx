@@ -11,10 +11,10 @@ function formatDraw(d: Date): string {
 }
 
 function relative(days: number): string {
-  if (days === 0) return 'today';
-  if (days === 1) return 'tomorrow';
-  if (days < 0) return `${Math.abs(days)} days ago`;
-  return `in ${days} days`;
+  if (days === 0) return 'วันนี้';
+  if (days === 1) return 'พรุ่งนี้';
+  if (days < 0) return `${Math.abs(days)} วันที่แล้ว`;
+  return `อีก ${days} วัน`;
 }
 
 export function NextDrawCard({ latestBack2 }: NextDrawCardProps) {
@@ -32,14 +32,14 @@ export function NextDrawCard({ latestBack2 }: NextDrawCardProps) {
       border: '1px solid var(--line-2)', borderRadius: 10, padding: '16px 18px',
       background: 'var(--bg-2)', display: 'flex', flexDirection: 'column', gap: 6,
     }}>
-      <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase' }}>Next draw</div>
+      <div className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: 'var(--ink-mute)', textTransform: 'uppercase' }}>งวดถัดไป</div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
         <span style={{ fontSize: 22, fontWeight: 600, color: 'var(--ink)' }}>{formatDraw(target)}</span>
         <span className="mono" style={{ fontSize: 12, color: 'var(--gold)' }}>{relative(days)}</span>
       </div>
       {latestBack2 != null && (
         <div className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)' }}>
-          Latest drew · <span style={{ color: 'var(--ink)' }}>{latestBack2}</span>
+          งวดล่าสุด · <span style={{ color: 'var(--ink)' }}>{latestBack2}</span>
         </div>
       )}
     </div>
